@@ -46,7 +46,6 @@
     *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
   }
 
-  /* faint drafting grid, same device as the landing page */
   .app-shell{position:relative;}
   .app-shell::before{
     content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
@@ -55,7 +54,6 @@
     mask-image:radial-gradient(ellipse 90% 70% at 20% 0%, black, transparent 75%);
   }
 
-  /* ================= APP SHELL ================= */
   .app-shell{display:flex; min-height:100vh;}
 
   .sidebar{
@@ -113,7 +111,6 @@
   @keyframes toastIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
   @keyframes toastOut{to{opacity:0; transform:translateY(-6px);}}
 
-  /* ================= COMPONENTS ================= */
   .grid{display:grid; gap:20px;}
   .grid-2{grid-template-columns:repeat(2,1fr);}
   .grid-3{grid-template-columns:repeat(3,1fr);}
@@ -192,7 +189,6 @@
   .alert-danger{border-left:3px solid var(--red); background:rgba(255,122,122,.05);}
   .alert-success{border-left:3px solid var(--green); background:rgba(94,230,155,.05);}
 
-  /* ================= REPORT-WORKFLOW COMPONENTS ================= */
   .eyebrow-dark{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:7px}
   .steps{display:flex;align-items:center;gap:0;margin:0 0 24px;padding:12px 16px;background:var(--panel);border:1px solid var(--line-strong);overflow-x:auto}
   .step{display:flex;align-items:center;gap:8px;color:var(--ink-faint);font-family:var(--mono);font-size:.7rem;font-weight:500;white-space:nowrap}
@@ -205,7 +201,7 @@
   textarea{width:100%;min-height:210px;resize:vertical;padding:14px;line-height:1.65;font-size:.9rem}
   textarea::placeholder,input::placeholder{color:var(--ink-faint)}
   textarea:focus,input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(84,217,255,.08)}
-  input[type=date],input[type=text],input[type=number],select{width:100%;padding:11px 12px;min-height:42px}
+  input[type=date],input[type=text],input[type=number],input[type=email],input[type=tel],select{width:100%;padding:11px 12px;min-height:42px}
   input[type=radio]{accent-color:var(--cyan)}
   .confidence{display:flex;align-items:center;gap:10px;min-width:150px}
   .progress{height:5px;background:rgba(148,197,224,.10);overflow:hidden;flex:1}
@@ -229,8 +225,6 @@
   .case-id-card strong{font-family:var(--mono);font-size:1.7rem;color:var(--ink)}
   @media(max-width:640px){.steps{padding:10px 12px}.step-line{margin:0 8px}.card{padding:20px}.success-card{margin:25px auto;padding:34px 20px}.actions .btn{width:auto}.kpi-row{flex-direction:column}}
 
-
-  /* Exact dashboard status treatment for components supplied by app.js */
   .status{display:inline-flex;align-items:center;gap:7px;padding:4px 9px;border:1px solid var(--line-strong);border-radius:999px;font:500 .68rem var(--mono);white-space:nowrap;}
   .status::before{content:"";width:6px;height:6px;border-radius:50%;flex:0 0 auto;}
   .status-new{color:var(--amber);background:var(--amber-soft);border-color:rgba(255,180,84,.35);}
@@ -244,8 +238,6 @@
   .status-flagged{color:var(--violet);background:rgba(185,139,255,.14);border-color:rgba(185,139,255,.35);}
   .status-flagged::before{background:var(--violet);box-shadow:0 0 6px var(--violet);}
 
-
-  /* Report-page components use the same dashboard typography and surfaces. */
   .incident-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);}
   .field{padding:15px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0;background:transparent;}
   .field:nth-child(3n){border-right:none;}
@@ -266,11 +258,11 @@
   @media(max-width:900px){.incident-grid{grid-template-columns:repeat(2,1fr)}.field:nth-child(3n){border-right:1px solid var(--line)}.field:nth-child(2n){border-right:none}.option-grid{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:640px){.incident-grid{grid-template-columns:1fr}.field{border-right:none}.option-grid{grid-template-columns:1fr}.page-head-actions{width:100%}}
 
-
   .alert-warn{border-left:3px solid var(--amber);background:rgba(255,180,84,.05);}
   .alert-warn::before{content:"";display:block;}
 
-</style></head>
+</style>
+</head>
 <body>
     <script src="../js/data.js"></script>
     <script src="../js/app.js"></script>
@@ -325,7 +317,6 @@ try { result = JSON.parse(stored); } catch (error) { console.error("Unable to re
 const data = result.data || {};
 let incident = { ...(data.incident || {}) };
 
-// Build the shared LinkageX shell and keep its page content container in scope.
 const c = dashboardShell("citizen", "Submit Complaint");
 
 c.innerHTML = dashboardPageHead(
@@ -451,7 +442,6 @@ function readVictimInformation() {
   return details;
 }
 
-// Persist optional fields as the user types, so navigating back does not lose them.
 Object.keys(victimFieldMap).forEach(id => {
   const input = document.getElementById(id);
   if (input) input.addEventListener("input", () => {
@@ -466,15 +456,20 @@ Object.keys(victimFieldMap).forEach(id => {
   });
 });
 
-document.getElementById("confirmSubmit").addEventListener("click", () => {
+// ============================================================
+// CONFIRM & SUBMIT HANDLER (WITH DATABASE INTEGRATION)
+// ============================================================
+document.getElementById("confirmSubmit").addEventListener("click", async () => {
   const selectedVictim = document.querySelector('input[name="victim"]:checked');
   const victimType = selectedVictim ? selectedVictim.value : "me";
   const victimInformation = readVictimInformation();
   const emailInput = document.getElementById("victimEmail");
+
   if (victimInformation.email && emailInput && !emailInput.checkValidity()) {
     emailInput.reportValidity();
     return;
   }
+
   let latestResult;
   try {
     latestResult = JSON.parse(sessionStorage.getItem("linkageX_analysis"));
@@ -482,6 +477,7 @@ document.getElementById("confirmSubmit").addEventListener("click", () => {
     toast("Unable to finalize complaint.");
     return;
   }
+
   const latestData = latestResult.data || {};
   latestData.victim_type = victimType;
   latestData.victim_information = victimInformation;
@@ -490,30 +486,84 @@ document.getElementById("confirmSubmit").addEventListener("click", () => {
   latestResult.data = latestData;
   sessionStorage.setItem("linkageX_analysis", JSON.stringify(latestResult));
 
-  // Keep the existing app.js finalization flow intact.
-  const saved = saveFinalizedCase(victimType);
-  if (!saved) {
-    toast("Unable to submit the complaint.");
-    return;
+  // Disable button to prevent double-submission
+  const submitBtn = document.getElementById("confirmSubmit");
+  const originalBtnText = submitBtn.innerText;
+  submitBtn.innerText = "Submitting...";
+  submitBtn.disabled = true;
+
+  const complaintText = latestData.complaint_text || data.complaint_text || "";
+  const incidentPayload = latestData.incident || {};
+
+  // Merge victim details into the incident payload for the DB
+  incidentPayload.victim_email = victimInformation.email || null;
+  incidentPayload.victim_phone = victimInformation.phone || null;
+  incidentPayload.transaction_reference = victimInformation.transaction_reference || null;
+
+  if (victimInformation.upi_id) {
+    incidentPayload.upi_ids = incidentPayload.upi_ids || [];
+    incidentPayload.upi_ids.push({ value: victimInformation.upi_id, role: "UNCLEAR" });
   }
 
-  // Attach the additional details to the finalized case as well.
+  incidentPayload._additional_notes = {
+    bank_or_payment_app: victimInformation.bank_or_app || null,
+    bank_complaint_reference: victimInformation.bank_complaint_reference || null,
+    other_details: victimInformation.additional_identifiers || null
+  };
+
+  const payload = {
+    source_type: "CITIZEN",
+    complaint_text: complaintText,
+    incident: incidentPayload,
+    needs_review: latestData.needs_review ?? false
+  };
+
   try {
-    const finalizedCase = JSON.parse(sessionStorage.getItem("linkageX_final_case") || "{}");
-    finalizedCase.victim_type = victimType;
-    finalizedCase.victim_information = victimInformation;
-    finalizedCase.incident = { ...(latestData.incident || incident) };
-    finalizedCase.complaint_text = latestData.complaint_text || data.complaint_text || "";
-    finalizedCase.missing_fields = [];
-    finalizedCase.finalized_at = finalizedCase.finalized_at || new Date().toISOString();
-    sessionStorage.setItem("linkageX_final_case", JSON.stringify(finalizedCase));
-  } catch (error) {
-    console.error("Unable to attach additional details to finalized case:", error);
-    toast("Unable to attach the additional details. Please try again.");
-    return;
-  }
+    const response = await fetch("http://127.0.0.1:5000/api/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
 
-  location.href = "success.html";
+    const result = await response.json();
+
+    if (!response.ok || result.status !== "success") {
+      toast("Submission failed: " + (result.message || "Unknown error"));
+      submitBtn.innerText = originalBtnText;
+      submitBtn.disabled = false;
+      return;
+    }
+
+    // Save Case ID for success page
+    const caseId = result.case_id || "CASE-UNKNOWN";
+    sessionStorage.setItem("linkageX_submitted_case_id", caseId);
+
+    // Keep your existing local finalization logic
+    const saved = saveFinalizedCase(victimType);
+    if (!saved) toast("Saved to DB, but local finalization failed.");
+
+    try {
+      const finalizedCase = JSON.parse(sessionStorage.getItem("linkageX_final_case") || "{}");
+      finalizedCase.victim_type = victimType;
+      finalizedCase.victim_information = victimInformation;
+      finalizedCase.incident = incidentPayload;
+      finalizedCase.complaint_text = complaintText;
+      finalizedCase.case_id = caseId;
+      finalizedCase.missing_fields = [];
+      finalizedCase.finalized_at = finalizedCase.finalized_at || new Date().toISOString();
+      sessionStorage.setItem("linkageX_final_case", JSON.stringify(finalizedCase));
+    } catch (error) {
+      console.error("Unable to attach additional details to finalized case:", error);
+    }
+
+    location.href = "success.html";
+
+  } catch (error) {
+    console.error("Network error:", error);
+    toast("Could not reach the server. Is Flask running?");
+    submitBtn.innerText = originalBtnText;
+    submitBtn.disabled = false;
+  }
 });
 
     </script>

@@ -47,7 +47,6 @@
     *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
   }
 
-  /* faint drafting grid, same device as the landing page */
   .app-shell{position:relative;}
   .app-shell::before{
     content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
@@ -56,7 +55,6 @@
     mask-image:radial-gradient(ellipse 90% 70% at 20% 0%, black, transparent 75%);
   }
 
-  /* ================= APP SHELL ================= */
   .app-shell{display:flex; min-height:100vh;}
 
   .sidebar{
@@ -114,7 +112,6 @@
   @keyframes toastIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
   @keyframes toastOut{to{opacity:0; transform:translateY(-6px);}}
 
-  /* ================= COMPONENTS ================= */
   .grid{display:grid; gap:20px;}
   .grid-2{grid-template-columns:repeat(2,1fr);}
   .grid-3{grid-template-columns:repeat(3,1fr);}
@@ -193,7 +190,6 @@
   .alert-danger{border-left:3px solid var(--red); background:rgba(255,122,122,.05);}
   .alert-success{border-left:3px solid var(--green); background:rgba(94,230,155,.05);}
 
-  /* ================= MY COMPLAINTS ================= */
   .complaints-summary{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:-8px 0 22px;padding:16px 18px;background:rgba(84,217,255,.035);border:1px solid var(--line);}
   .summary-copy{display:flex;align-items:center;gap:12px;}
   .summary-dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 9px rgba(84,217,255,.55);flex:0 0 auto;}
@@ -226,6 +222,9 @@
   .detail-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 24px;background:rgba(148,197,224,.025);}
   .detail-note{font-size:.78rem;color:var(--ink-dim);}
   .empty-state{padding:44px 24px;text-align:center;color:var(--ink-dim);}
+  .loading-state{padding:44px 24px;text-align:center;color:var(--ink-dim);}
+  .spinner{width:38px;height:38px;border:2px solid var(--line-strong);border-top-color:var(--cyan);border-radius:50%;animation:lxspin .8s linear infinite;margin:0 auto 16px;}
+  @keyframes lxspin{to{transform:rotate(360deg)}}
   @media(max-width:640px){
     .complaints-summary{align-items:flex-start;flex-direction:column;}
     .detail-grid{grid-template-columns:1fr;}
@@ -270,33 +269,161 @@
       return '<li><a class="'+active+'" href="'+item[2]+'">'+ICONS[item[0]]+'<span>'+item[1]+'</span></a></li>';
     }).join('');
     document.body.innerHTML='<div class="app-shell"><aside class="sidebar"><div class="sidebar-brand">'+BRAND+'<span>LinkageX</span></div><div class="sidebar-role">Citizen Portal</div><ul class="sidebar-nav">'+navHtml+'</ul><div class="sidebar-foot"><a href="#" id="signOutLink">'+ICONS.signout+'<span>Sign out</span></a></div></aside><div class="main-col"><header class="topbar"><div class="topbar-crumb">LinkageX / <b>My Complaints</b></div><a class="topbar-user" href="profile.html" aria-label="Open profile"><div class="user-meta"><b>' + LinkageXCitizen.name + '</b><span>citizen</span></div><div class="user-chip">' + LinkageXCitizen.initial + '</div></a></header><main class="content" id="pageContent"></main></div></div><div id="toast-root" class="toast-root"></div>';
-    document.getElementById('signOutLink').addEventListener('click',function(e){e.preventDefault();toast('Signed out (prototype only).');});
+    document.getElementById('signOutLink').addEventListener('click',function(e){e.preventDefault();if(typeof toast==='function')toast('Signed out (prototype only).');});
     return document.getElementById('pageContent');
   }
+
   function statusPill(status){
-    var map={Submitted:['status-review','Submitted'],Reviewed:['status-resolved','Reviewed']};
-    var item=map[status]||['status-default',status];
-    return '<span class="status-pill '+item[0]+'">'+item[1]+'</span>';
+    var s = (status || "SUBMITTED").toUpperCase();
+    var map = {
+      'SUBMITTED': ['status-review', 'Submitted'],
+      'UNDER_REVIEW': ['status-under-review', 'Under Review'],
+      'CLOSED': ['status-resolved', 'Closed'],
+      'DRAFT': ['status-pending', 'Draft']
+    };
+    var item = map[s] || ['status-default', s];
+    return '<span class="status-pill ' + item[0] + '">' + item[1] + '</span>';
   }
-  function detailField(label,value){return '<div class="detail-field"><div class="detail-label">'+label+'</div><div class="detail-value">'+String(value||'Not provided')+'</div></div>';}
-  var c=shell();
-  c.innerHTML='<div class="page-head"><div><h1>My Complaints</h1><p>Review incidents you have submitted through the platform.</p></div><div class="page-head-actions"><a class="btn btn-primary" href="complaint.html">＋ Submit Complaint</a></div></div>';
-  c.innerHTML+='<div class="complaints-summary"><div class="summary-copy"><span class="summary-dot"></span><div><strong>Your submitted incidents</strong><span> · Review status and incident details in one place.</span></div></div><span class="summary-count">'+CS.complaints.length+' records</span></div>';
-  c.innerHTML+='<div class="card complaints-card"><div class="section-head"><div><h3>Submitted complaints</h3></div><span class="card-sub">Select a case to view details</span></div><div class="table-wrap"><table class="data-table complaints-table"><thead><tr><th>Case ID</th><th>Crime Type</th><th>Date</th><th>Status</th></tr></thead><tbody>'+
-    CS.complaints.map(function(x){return '<tr class="complaint-row" data-case="'+x[0]+'" tabindex="0"><td><span class="case-id-link">'+x[0]+'</span></td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+statusPill(x[3])+'</td></tr>';}).join('')+
-    '</tbody></table></div></div>';
-  document.querySelectorAll('.complaint-row').forEach(function(row){
-    function openCase(){location.href='complaints.html?case='+encodeURIComponent(row.dataset.case);}
-    row.addEventListener('click',openCase);
-    row.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openCase();}});
-  });
-  var caseId=new URLSearchParams(location.search).get('case');
-  if(caseId){
-    var selected=CS.complaints.find(function(x){return x[0]===caseId;})||CS.complaints[0];
-    var i=CS.incident;
-    c.innerHTML+='<div class="complaint-detail"><div class="card detail-card"><div class="detail-head"><div><div class="detail-kicker">Selected complaint</div><h2>'+selected[0]+' · '+selected[1]+'</h2><p>Submitted '+selected[2]+'</p></div>'+statusPill(selected[3])+'</div><div class="detail-grid">'+
-      detailField('Crime Category',i.crimeCategory)+detailField('Crime Type',i.crimeType)+detailField('Channel',i.channel)+detailField('Attacker / Entity',i.attackerEntity)+detailField('Deception Method',i.deceptionMethod)+detailField('Victim Action',i.victimAction)+detailField('Amount Lost','₹'+Number(i.amount||0).toLocaleString('en-IN'))+detailField('Outcome',i.outcome)+detailField('Incident Date',i.incidentDate)+detailField('Location',i.location)+
-      '</div><div class="detail-foot"><span class="detail-note">Review the incident information before taking further action.</span><a class="btn btn-secondary" href="guidance.html">View Guidance →</a></div></div></div>';
+
+  function detailField(label, value){
+    var display = (value === null || value === undefined || value === "") ? "Not provided" : String(value);
+    return '<div class="detail-field"><div class="detail-label">'+label+'</div><div class="detail-value">'+display+'</div></div>';
+  }
+
+  function formatAmount(val){
+    if (val === null || val === undefined) return "Not provided";
+    var num = Number(val);
+    if (!isFinite(num)) return "Not provided";
+    return "₹" + num.toLocaleString("en-IN");
+  }
+
+  function formatDate(dateStr){
+    if (!dateStr) return "Not provided";
+    try {
+      var d = new Date(dateStr);
+      return d.toLocaleDateString("en-IN", { year: "numeric", month: "short", day: "numeric" });
+    } catch(e){ return dateStr; }
+  }
+
+  var c = shell();
+
+  // Page header
+  c.innerHTML = '<div class="page-head"><div><h1>My Complaints</h1><p>Review incidents you have submitted through the platform.</p></div><div class="page-head-actions"><a class="btn btn-primary" href="complaint.html">＋ Submit Complaint</a></div></div>';
+
+  // Loading state
+  c.innerHTML += '<div class="card"><div class="loading-state"><div class="spinner"></div><p>Loading your complaints from the database...</p></div></div>';
+
+  // Fetch cases from Flask backend
+  fetch("http://127.0.0.1:5000/api/cases")
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      var cases = data.cases || [];
+      var total = data.total || cases.length;
+
+      // Replace loading with summary + table
+      var html = '<div class="complaints-summary"><div class="summary-copy"><span class="summary-dot"></span><div><strong>Your submitted incidents</strong><span> · Review status and incident details in one place.</span></div></div><span class="summary-count">' + total + ' records</span></div>';
+
+      if (cases.length === 0) {
+        html += '<div class="card complaints-card"><div class="empty-state"><h3>No complaints yet</h3><p style="margin-top:8px">Submit your first complaint to see it here.</p></div></div>';
+      } else {
+        html += '<div class="card complaints-card"><div class="section-head"><div><h3>Submitted complaints</h3></div><span class="card-sub">Select a case to view details</span></div><div class="table-wrap"><table class="data-table complaints-table"><thead><tr><th>Case ID</th><th>Crime Type</th><th>Amount Lost</th><th>City</th><th>Status</th><th>Submitted</th></tr></thead><tbody>';
+        
+        cases.forEach(function(x){
+          var crimeType = x.crime_subcategory || x.crime_category || "Unknown";
+          var amount = formatAmount(x.total_amount_lost);
+          var city = x.victim_city || "Not provided";
+          var status = x.status || "SUBMITTED";
+          var date = formatDate(x.created_at);
+          var caseId = x.case_id;
+          
+          html += '<tr class="complaint-row" data-case="' + caseId + '" tabindex="0">';
+          html += '<td><span class="case-id-link">' + caseId + '</span></td>';
+          html += '<td>' + crimeType + '</td>';
+          html += '<td>' + amount + '</td>';
+          html += '<td>' + city + '</td>';
+          html += '<td>' + statusPill(status) + '</td>';
+          html += '<td>' + date + '</td>';
+          html += '</tr>';
+        });
+        
+        html += '</tbody></table></div></div>';
+      }
+
+      c.innerHTML = '<div class="page-head"><div><h1>My Complaints</h1><p>Review incidents you have submitted through the platform.</p></div><div class="page-head-actions"><a class="btn btn-primary" href="complaint.html">＋ Submit Complaint</a></div></div>' + html;
+
+      // Attach click handlers to rows
+      document.querySelectorAll('.complaint-row').forEach(function(row){
+        function openCase(){
+          var caseId = row.dataset.case;
+          location.href = 'complaints.html?case=' + encodeURIComponent(caseId);
+        }
+        row.addEventListener('click', openCase);
+        row.addEventListener('keydown', function(e){
+          if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openCase(); }
+        });
+      });
+
+      // If a specific case is requested via URL parameter
+      var caseId = new URLSearchParams(location.search).get('case');
+      if (caseId) {
+        loadCaseDetail(caseId);
+      }
+    })
+    .catch(function(err){
+      console.error("Failed to load cases:", err);
+      c.innerHTML = '<div class="page-head"><div><h1>My Complaints</h1><p>Review incidents you have submitted through the platform.</p></div><div class="page-head-actions"><a class="btn btn-primary" href="complaint.html">＋ Submit Complaint</a></div></div><div class="card"><div class="alert alert-danger"><strong>Could not load complaints.</strong><p>Make sure the Flask backend is running on port 5000.</p></div><div style="margin-top:16px"><a class="btn btn-secondary" href="dashboard.html">Back to Dashboard</a></div></div>';
+    });
+
+  // Load case detail view
+  function loadCaseDetail(caseId){
+    fetch("http://127.0.0.1:5000/api/cases/" + encodeURIComponent(caseId))
+      .then(function(res){ return res.json(); })
+      .then(function(data){
+        if (data.status !== "success" || !data.case) {
+          toast("Case not found.");
+          return;
+        }
+        var x = data.case;
+        var crimeType = x.crime_subcategory || x.crime_category || "Unknown";
+        var date = formatDate(x.created_at);
+        
+        // Parse the final_structured_data JSON if it's a string
+        var structured = x.final_structured_data;
+        if (typeof structured === "string") {
+          try { structured = JSON.parse(structured); } catch(e){ structured = {}; }
+        }
+        structured = structured || {};
+
+        var html = '<div class="complaint-detail"><div class="card detail-card"><div class="detail-head"><div><div class="detail-kicker">Selected complaint</div><h2>' + x.case_id + ' · ' + crimeType + '</h2><p>Submitted ' + date + '</p></div>' + statusPill(x.status) + '</div>';
+        
+        html += '<div class="detail-grid">';
+        html += detailField('Case ID', x.case_id);
+        html += detailField('Crime Category', x.crime_category);
+        html += detailField('Crime Subcategory', x.crime_subcategory);
+        html += detailField('Channel', x.communication_channel || structured.channel);
+        html += detailField('Modus Operandi', x.modus_operandi || (structured.modus_operandi ? structured.modus_operandi.join(", ") : null));
+        html += detailField('Amount Lost', formatAmount(x.total_amount_lost));
+        html += detailField('Incident Date', x.incident_date || structured.incident_date);
+        html += detailField('City', x.victim_city || structured.victim_city);
+        html += detailField('State', x.victim_state || structured.victim_state);
+        html += detailField('Victim Email', x.victim_email || (structured.victim_email || "Not provided"));
+        html += detailField('Victim Phone', x.victim_phone || (structured.victim_phone || "Not provided"));
+        html += detailField('Transaction Reference', x.transaction_reference || "Not provided");
+        html += detailField('Confidence', x.confidence_level || "MEDIUM");
+        html += detailField('Status', x.status);
+        html += '</div>';
+
+        // Show original complaint text
+        html += '<div style="padding:22px 24px;border-top:1px solid var(--line);"><div class="detail-label" style="margin-bottom:8px">Original Complaint Text</div><div class="detail-value" style="white-space:pre-wrap;line-height:1.65;font-size:.88rem">' + (x.original_complaint_text || "Not available") + '</div></div>';
+
+        html += '<div class="detail-foot"><span class="detail-note">Review the incident information before taking further action.</span><a class="btn btn-secondary" href="complaints.html">← Back to List</a></div></div></div>';
+        
+        c.innerHTML += html;
+      })
+      .catch(function(err){
+        console.error("Failed to load case detail:", err);
+        toast("Could not load case details.");
+      });
   }
 })();
 </script>

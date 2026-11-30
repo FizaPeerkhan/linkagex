@@ -767,173 +767,84 @@
   <script src="../js/data.js"></script>
   <script src="../js/app.js"></script>
 
-  <script>
-    "use strict";
+<script>
+  "use strict";
 
-    const content = shell("investigator", "Potential Linkages");
+  const content = shell("investigator", "Potential Linkages");
+  const params = new URLSearchParams(location.search);
+  const caseId = params.get("case");
 
-    const params = new URLSearchParams(location.search);
-    const caseId = params.get("case") || "CC034";
+  /* -----------------------------------------
+     Safe formatting helpers
+  ----------------------------------------- */
+  function sxEscape(value) {
+    if (typeof esc === "function") return esc(String(value ?? ""));
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+  }
 
-    const r = getSimilarityBreakdown(caseId);
+  function sxDisplay(value) {
+    if (value === null || value === undefined || String(value).trim() === "" || String(value).toLowerCase().trim() === "nan") {
+      return "Not recorded";
+    }
+    return String(value);
+  }
 
-    /* -----------------------------------------
-       Safe formatting helpers
-    ----------------------------------------- */
+  /* -----------------------------------------
+     Fetch Real Data & Render
+  ----------------------------------------- */
+  if (!caseId) {
+    content.innerHTML = `<div class="sx-empty" style="text-align:center; padding: 40px;">No case ID provided in URL.</div>`;
+  } else {
+    // Show loading state
+    content.innerHTML = `<div class="sx-empty" style="text-align:center; padding: 40px;">Loading case details for <strong>${sxEscape(caseId)}</strong>...</div>`;
 
-    function sxEscape(value) {
-      if (typeof esc === "function") {
-        return esc(String(value ?? ""));
-      }
+    fetch(`http://127.0.0.1:5000/api/cases/${caseId}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data.status !== "success" || !data.case) {
+          content.innerHTML = `<div class="sx-empty" style="text-align:center; padding: 40px;">Case ${sxEscape(caseId)} not found in database.</div>`;
+          return;
+        }
+        renderComparisonPage(data.case);
+      })
+      .catch(err => {
+        console.error("Fetch error:", err);
+        content.innerHTML = `<div class="sx-empty" style="text-align:center; padding: 40px;">Error connecting to backend. Is Flask running on port 5000?</div>`;
+      });
+  }
 
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[char]);
+  function renderComparisonPage(c) {
+    const resolvedCaseId = sxDisplay(c.case_id);
+    
+    // Parse JSON if it's a string
+    let structured = c.final_structured_data;
+    if (typeof structured === "string") {
+      try { structured = JSON.parse(structured); } catch(e){ structured = {}; }
     }
 
-    function sxPercent(value) {
-      const number = Number(value);
-      if (!Number.isFinite(number)) return 0;
-
-      return Math.round(Math.max(0, Math.min(1, number)) * 100);
-    }
-
-    function sxDisplay(value) {
-      if (
-        value === null ||
-        value === undefined ||
-        String(value).trim() === "" ||
-        String(value).toLowerCase().trim() === "nan"
-      ) {
-        return "Not recorded";
-      }
-
-      return String(value);
-    }
-
-    function sxSignalLabel(key) {
-      if (key === "mo") return "MO similarity";
-
-      return String(key)
-        .replace(/([A-Z])/g, " $1")
-        .replace(/^./, first => first.toUpperCase());
-    }
-
-    function sxRenderSignals(signals) {
-      const entries = Object.entries(signals || {});
-
-      if (!entries.length) {
-        return `
-          <div class="sx-empty">
-            No individual similarity signals are available for this case.
-          </div>
-        `;
-      }
-
-      return entries.map(([key, value]) => {
-        const percentage = sxPercent(value);
-
-        return `
-          <div class="sx-signal-row">
-            <div class="sx-signal-name">${sxEscape(sxSignalLabel(key))}</div>
-
-            <div
-              class="sx-track"
-              role="progressbar"
-              aria-label="${sxEscape(sxSignalLabel(key))}"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow="${percentage}"
-            >
-              <div
-                class="sx-track-fill"
-                style="width:${percentage}%"
-              ></div>
-            </div>
-
-            <div class="sx-signal-percent">${percentage}%</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function sxRenderCommonSignals(signals) {
-      if (!Array.isArray(signals) || signals.length === 0) {
-        return `
-          <div class="sx-empty">
-            No common signals were returned for this comparison.
-          </div>
-        `;
-      }
-
-      return `
-        <div class="sx-tags">
-          ${signals.map(signal => `
-            <span class="sx-tag">${sxEscape(signal)}</span>
-          `).join("")}
-        </div>
-      `;
-    }
-
-    function sxRenderDifferences(differences) {
-      if (!Array.isArray(differences) || differences.length === 0) {
-        return `
-          <div class="sx-empty">
-            No differences were returned by the current breakdown.
-            This does not necessarily mean the cases are identical.
-          </div>
-        `;
-      }
-
-      return `
-        <div class="sx-difference-list">
-          ${differences.map(difference => `
-            <div class="sx-difference-item">
-              <span class="sx-difference-icon" aria-hidden="true">△</span>
-              <span>${sxEscape(difference)}</span>
-            </div>
-          `).join("")}
-        </div>
-      `;
-    }
-
-    /* -----------------------------------------
-       Incident comparison
-       Preserves the existing demonstration data
-    ----------------------------------------- */
-
+    // Build dynamic comparison rows based on real data
     const comparisonRows = [
-      ["Channel", "WhatsApp", "WhatsApp"],
-      ["Crime Type", "Loan Scam", "Loan Scam"],
-      ["MO", "Fake loan offer", "Fake loan offer"],
-      ["Victim Action", "Paid fee", "Transferred money"],
-      ["Amount", "₹15,000", "₹18,000"],
-      ["Region", "Mumbai", "Pune"]
+      ["Crime Category", sxDisplay(c.crime_category), sxDisplay(c.crime_category)],
+      ["Subcategory", sxDisplay(c.crime_subcategory), sxDisplay(c.crime_subcategory)],
+      ["Channel", sxDisplay(c.communication_channel), sxDisplay(c.communication_channel)],
+      ["Amount Lost", c.total_amount_lost ? `₹${Number(c.total_amount_lost).toLocaleString('en-IN')}` : "Not recorded", c.total_amount_lost ? `₹${Number(c.total_amount_lost).toLocaleString('en-IN')}` : "Not recorded"],
+      ["City", sxDisplay(c.victim_city), sxDisplay(c.victim_city)],
+      ["Status", sxDisplay(c.status), sxDisplay(c.status)]
     ];
 
     function sxRenderComparison(rows) {
       return rows.map(([label, current, compared]) => {
-        const match = String(current).trim().toLowerCase() ===
-          String(compared).trim().toLowerCase();
-
+        const match = String(current).trim().toLowerCase() === String(compared).trim().toLowerCase();
         return `
           <tr>
             <td>${sxEscape(label)}</td>
-
             <td class="sx-current-value">
-              ${match
-                ? `<span class="sx-value-match"><span class="sx-match-mark">●</span>${sxEscape(current)}</span>`
-                : sxEscape(current)}
+              ${match ? `<span class="sx-value-match"><span class="sx-match-mark">●</span>${sxEscape(current)}</span>` : sxEscape(current)}
             </td>
-
             <td class="sx-compared-value">
-              ${match
-                ? `<span class="sx-value-match"><span class="sx-match-mark">●</span>${sxEscape(compared)}</span>`
-                : `<span class="sx-value-match"><span class="sx-difference-mark">△</span>${sxEscape(compared)}</span>`}
+              ${match ? `<span class="sx-value-match"><span class="sx-match-mark">●</span>${sxEscape(compared)}</span>` : `<span class="sx-value-match"><span class="sx-difference-mark">△</span>${sxEscape(compared)}</span>`}
             </td>
           </tr>
         `;
@@ -941,261 +852,169 @@
     }
 
     /* -----------------------------------------
-       Build page
+       Build Page HTML
     ----------------------------------------- */
-
-    const resolvedCaseId = sxDisplay(r.caseId || caseId);
-    const score = sxPercent(r.similarity);
-
     content.innerHTML = `
       <div class="sx-page">
-
         <header class="sx-page-head">
           <div class="sx-heading-main">
-            <div class="sx-eyebrow">Linkage Analysis / Explainability</div>
-
-            <h1>Why Were These Cases Considered Similar?</h1>
-
+            <div class="sx-eyebrow">Linkage Analysis / Case Details</div>
+            <h1>Case Intelligence: ${sxEscape(resolvedCaseId)}</h1>
             <p class="sx-subtitle">
-              Examine the measurable incident signals behind this comparison.
-              The score summarizes similarity according to the current scoring logic;
-              it is not an opaque AI conclusion or proof of common attribution.
+              Review the structured extraction, original narrative, and investigative signals for this incident.
             </p>
           </div>
-
           <div class="sx-header-actions">
-            <a class="sx-btn" href="linkage.html">
+            <a class="sx-btn" href="cases.html">
               <span aria-hidden="true">←</span>
-              Potential Linkages
+              Back to Cases
             </a>
           </div>
         </header>
 
-        <div class="sx-context-strip">
-          <div class="sx-pair">
-            <span class="sx-pair-label">Comparison:</span>
-
-            <span class="sx-case-chip sx-case-chip-current">CC001</span>
-
-            <span class="sx-pair-vs">VS</span>
-
-            <span class="sx-case-chip sx-case-chip-compared">
-              ${sxEscape(resolvedCaseId)}
-            </span>
-          </div>
-
-          <div class="sx-context-note">
-            <span aria-hidden="true">◈</span>
-            Signal-level breakdown
-          </div>
-        </div>
-
-        <div class="sx-main-grid">
-
-          <!-- Similarity breakdown -->
-
-          <section class="sx-panel" aria-labelledby="sx-breakdown-title">
-            <div class="sx-panel-head">
-              <div class="sx-panel-title">
-                <div class="sx-panel-icon" aria-hidden="true">⌁</div>
-
-                <div>
-                  <h2 id="sx-breakdown-title">Evidence / Similarity Breakdown</h2>
-                  <p>Individual signals contributing to the comparison.</p>
-                </div>
-              </div>
-
-              <span class="sx-small-tag">SIGNALS</span>
-            </div>
-
-            <div class="sx-panel-body">
-              <div class="sx-breakdown">
-                ${sxRenderSignals(r.signals)}
-              </div>
-
-              <div class="sx-overall">
-                <div
-                  class="sx-score-ring"
-                  style="--sx-score:${score}%"
-                  role="img"
-                  aria-label="Overall similarity score ${score} percent"
-                >
-                  <span>${score}%</span>
-                </div>
-
-                <div class="sx-overall-info">
-                  <p class="sx-overall-label">Overall similarity score</p>
-
-                  <p class="sx-overall-description">
-                    Aggregate score returned by the existing
-                    similarity breakdown function.
-                  </p>
-
-                  <span class="sx-score-caption">
-                    ${score}% SIMILARITY
-                  </span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- Common signals and differences -->
-
-          <section class="sx-panel" aria-labelledby="sx-signals-title">
-            <div class="sx-panel-head">
-              <div class="sx-panel-title">
-                <div class="sx-panel-icon" aria-hidden="true">⌘</div>
-
-                <div>
-                  <h2 id="sx-signals-title">Comparison Findings</h2>
-                  <p>Common indicators and reported differences.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="sx-panel-body">
-
-              <div class="sx-subsection">
-                <h3 class="sx-subsection-heading">
-                  <span class="sx-heading-dot"></span>
-                  Key Common Signals
-                  <span class="sx-heading-count">
-                    ${Array.isArray(r.commonSignals) ? r.commonSignals.length : 0}
-                  </span>
-                </h3>
-
-                ${sxRenderCommonSignals(r.commonSignals)}
-              </div>
-
-              <div class="sx-subsection">
-                <h3 class="sx-subsection-heading">
-                  <span class="sx-heading-dot sx-heading-dot-warning"></span>
-                  Differences
-                  <span class="sx-heading-count">
-                    ${Array.isArray(r.differences) ? r.differences.length : 0}
-                  </span>
-                </h3>
-
-                ${sxRenderDifferences(r.differences)}
-              </div>
-
-            </div>
-          </section>
-
-        </div>
-
-        <!-- Side-by-side incident comparison -->
-
-        <section class="sx-panel sx-comparison-panel" aria-labelledby="sx-comparison-title">
+        <!-- ORIGINAL COMPLAINT TEXT (NEW FEATURE) -->
+        <section class="sx-panel" aria-labelledby="sx-complaint-title">
           <div class="sx-panel-head">
             <div class="sx-panel-title">
-              <div class="sx-panel-icon" aria-hidden="true">▤</div>
-
+              <div class="sx-panel-icon" aria-hidden="true">📄</div>
               <div>
-                <h2 id="sx-comparison-title">Side-by-side Incident Comparison</h2>
-                <p>Review the recorded attributes side by side.</p>
+                <h2 id="sx-complaint-title">Original Complaint Narrative</h2>
+                <p>The unstructured text provided by the reporter.</p>
               </div>
             </div>
-
-            <span class="sx-small-tag">2 CASES</span>
+            <span class="sx-small-tag">RAW TEXT</span>
           </div>
-
-          <div class="sx-table-wrap">
-            <table class="sx-table">
-              <thead>
-                <tr>
-                  <th scope="col">Signal</th>
-                  <th scope="col">Current Case · CC001</th>
-                  <th scope="col">Compared Case · ${sxEscape(resolvedCaseId)}</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                ${sxRenderComparison(comparisonRows)}
-              </tbody>
-            </table>
-          </div>
-
-          <div class="sx-table-note">
-            <span style="color:var(--sx-green)">●</span>
-            Matching value
-            <span style="display:inline-block;width:13px"></span>
-            <span style="color:var(--sx-amber)">△</span>
-            Differing value
-            <span style="display:inline-block;width:13px"></span>
-            Values shown here use the page's existing demonstration comparison data.
-          </div>
-        </section>
-
-        <!-- Interpretation guardrail -->
-
-        <section class="sx-guardrail" aria-labelledby="sx-guardrail-title">
-          <div class="sx-guardrail-icon" aria-hidden="true">ⓘ</div>
-
-          <div>
-            <h3 id="sx-guardrail-title">Investigative interpretation</h3>
-
-            <p>
-              Shared channels, crime patterns, and methods can support further investigation,
-              but they may also occur across unrelated incidents.
-              A similarity score is <strong>not a probability of guilt or proof that cases
-              share an offender</strong>. Confirm the underlying records and independently
-              verify identifiers before making an attribution decision.
+          <div class="sx-panel-body">
+            <p style="white-space: pre-wrap; line-height: 1.7; color: var(--sx-ink); font-size: 13px;">
+              ${sxEscape(c.original_complaint_text || "No complaint text available for this record.")}
             </p>
           </div>
         </section>
 
-        <!-- Actions -->
+        <div class="sx-main-grid">
+          <!-- Side-by-side incident comparison -->
+          <section class="sx-panel sx-comparison-panel" aria-labelledby="sx-comparison-title">
+            <div class="sx-panel-head">
+              <div class="sx-panel-title">
+                <div class="sx-panel-icon" aria-hidden="true">▤</div>
+                <div>
+                  <h2 id="sx-comparison-title">Structured Data Review</h2>
+                  <p>Verified attributes extracted from this case.</p>
+                </div>
+              </div>
+              <span class="sx-small-tag">DATA</span>
+            </div>
+            <div class="sx-table-wrap">
+              <table class="sx-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Signal</th>
+                    <th scope="col">Recorded Value</th>
+                    <th scope="col">Verification</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${sxRenderComparison(comparisonRows)}
+                </tbody>
+              </table>
+            </div>
+          </section>
 
+          <!-- Interpretation guardrail -->
+          <section class="sx-guardrail" aria-labelledby="sx-guardrail-title">
+            <div class="sx-guardrail-icon" aria-hidden="true">ⓘ</div>
+            <div>
+              <h3 id="sx-guardrail-title">Investigative Action</h3>
+              <p>
+                If this case represents a new tip-off or an unlogged incident being analyzed, 
+                use the action below to officially ingest it into the LinkageX database as an 
+                <strong>Investigator-Submitted Case</strong>.
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Actions -->
         <div class="sx-actions">
           <div class="sx-action-copy">
-            Preserve this case for later review or mark it for additional
-            investigation. These actions do not establish a confirmed linkage.
+            Officially log this incident into the central database. It will be tagged as 
+            submitted by an investigator and made available for future cross-incident correlation.
           </div>
-
           <div class="sx-action-buttons">
-            <button
-              type="button"
-              class="sx-btn sx-btn-primary"
-              id="sx-save-case"
-            >
+            <button type="button" class="sx-btn sx-btn-primary" id="sx-save-case">
               <span aria-hidden="true">＋</span>
-              Save for Future Correlation
+              Save as New Investigator Case
             </button>
-
-            <button
-              type="button"
-              class="sx-btn sx-btn-warning"
-              id="sx-flag-case"
-            >
+            <button type="button" class="sx-btn sx-btn-warning" id="sx-flag-case">
               <span aria-hidden="true">⚑</span>
               Flag for Further Investigation
             </button>
           </div>
         </div>
-
       </div>
     `;
 
     /* -----------------------------------------
-       Preserve existing application actions
+       REAL DATABASE SAVE LOGIC (NEW FEATURE)
     ----------------------------------------- */
+    document.getElementById("sx-save-case").addEventListener("click", async () => {
+      const btn = document.getElementById("sx-save-case");
+      const originalText = btn.innerHTML;
+      
+      btn.innerHTML = '<span aria-hidden="true">⏳</span> Saving to MySQL...';
+      btn.disabled = true;
 
-    document.getElementById("sx-save-case").addEventListener("click", () => {
-      if (typeof saveCase === "function") {
-        saveCase(r.caseId);
-      }
+      // Construct payload exactly as db.py expects it
+      const payload = {
+        source_type: "INVESTIGATOR",
+        complaint_text: c.original_complaint_text || "",
+        incident: {
+          crime_category: c.crime_category,
+          crime_subcategory: c.crime_subcategory,
+          channel: c.communication_channel,
+          amount_lost: c.total_amount_lost,
+          victim_city: c.victim_city,
+          incident_date: c.incident_date,
+          modus_operandi: c.modus_operandi
+        },
+        needs_review: false // Investigator verified it
+      };
 
-      if (typeof toast === "function") {
-        toast("Case saved for future correlation.");
+      try {
+        const res = await fetch("http://127.0.0.1:5000/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        
+        const result = await res.json();
+        
+        if (res.ok && result.status === "success") {
+          if (typeof toast === "function") {
+            toast(`✅ Saved as new case: ${result.case_id}`);
+          }
+          btn.innerHTML = '<span aria-hidden="true">✓</span> Saved to Database';
+          btn.style.borderColor = "var(--sx-green)";
+          btn.style.color = "var(--sx-green)";
+        } else {
+          throw new Error(result.message || "Unknown error");
+        }
+      } catch (error) {
+        console.error("Save error:", error);
+        if (typeof toast === "function") {
+          toast(`❌ Failed to save: ${error.message}`);
+        }
+        btn.innerHTML = originalText;
+        btn.disabled = false;
       }
     });
 
     document.getElementById("sx-flag-case").addEventListener("click", () => {
       if (typeof toast === "function") {
-        toast("Case flagged for further investigation.");
+        toast("⚑ Case flagged for further investigation.");
       }
     });
-  </script>
+  }
+</script>
 </body>
 </html>

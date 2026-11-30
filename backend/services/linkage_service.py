@@ -2,6 +2,7 @@ import ast
 import os
 import math
 import re
+import numpy as np  # ADDED: For saving/loading embeddings
 import pandas as pd
 
 from sentence_transformers import SentenceTransformer
@@ -49,19 +50,10 @@ LIST_FIELDS = [
 # ============================================================
 # BASE WEIGHTS
 # ============================================================
-#
-# More weight is given to signals that can be more distinctive.
-# Generic behavioural/context fields receive lower weights.
-#
-# These are NOT probabilities.
-# They are model-design weights used for ranking.
-# ============================================================
 
 BASE_WEIGHTS = {
-    # Semantic and crime scores are fixed portions of the final score.
     "semantic": 0.35,
     "crime": 0.15,
-    # These are relative weights within the structured-evidence component.
     "modus_operandi": 0.15,
     "deception": 0.08,
     "victim_action": 0.05,
@@ -105,10 +97,8 @@ print("Loading LinkageX historical cases...")
 
 df = pd.read_csv(STRUCTURED_DATA_PATH, low_memory=False)
 
-# Adapt LINKAGEX_MASTER_CASES_V2.csv to the canonical field names
-# used by the existing scoring/evidence pipeline. Keep source columns.
 COLUMN_ALIASES = {
-    "complaint_id": "case_id",  # legacy compatibility; case_id remains the displayed ID
+    "complaint_id": "case_id",
     "deception": "deception_method",
     "channels": "channel",
     "phones": "phone",
@@ -128,14 +118,11 @@ for canonical, source in COLUMN_ALIASES.items():
     if canonical not in df.columns and source in df.columns:
         df[canonical] = df[source]
 
-# Preserve both full URLs and their domains as searchable indicators.
 if "urls" not in df.columns:
     url_values = df["url"] if "url" in df.columns else pd.Series("", index=df.index)
     domain_values = df["domain"] if "domain" in df.columns else pd.Series("", index=df.index)
     df["urls"] = (url_values.fillna("").astype(str) + ";" + domain_values.fillna("").astype(str)).str.strip(";")
 
-# The master schema distinguishes incident location from locations mentioned
-# in the complaint. Retain both as location indicators for linkage.
 if "locations" not in df.columns:
     mentioned = df["locations_mentioned"] if "locations_mentioned" in df.columns else pd.Series("", index=df.index)
     incident_location = df["location"] if "location" in df.columns else pd.Series("", index=df.index)
@@ -149,17 +136,6 @@ print(f"Historical cases loaded: {len(df)}")
 # ============================================================
 
 def parse_list(value):
-    """
-    Safely converts stored list values into normalized sets.
-
-    Handles:
-    - Python lists
-    - string representations of lists
-    - empty values
-    - numpy arrays
-    - plain strings
-    """
-
     if value is None:
         return set()
 
@@ -175,12 +151,7 @@ def parse_list(value):
 
     text = str(value).strip()
 
-    if not text or text.lower() in {
-        "nan",
-        "none",
-        "null",
-        "[]"
-    }:
+    if not text or text.lower() in {"nan", "none", "null", "[]"}:
         return set()
 
     try:
@@ -194,10 +165,8 @@ def parse_list(value):
             values = [str(parsed).strip().lower()]
 
     except Exception:
-        # Master CSV stores multi-value fields as semicolon-separated text.
         values = [part.strip().lower() for part in text.split(";") if part.strip()]
 
-    # Also split semicolon-delimited strings parsed as quoted literals.
     flattened = []
     for value in values:
         flattened.extend(part.strip().lower() for part in value.split(";") if part.strip())
@@ -228,22 +197,14 @@ for field in LIST_FIELDS:
 
 
 def normalize_text(value):
-
     if value is None:
         return ""
-
     if pd.isna(value):
         return ""
-
-    return " ".join(
-        str(value).lower().split()
-    )
+    return " ".join(str(value).lower().split())
 
 
-df["complaint_text_normalized"] = (
-    df["complaint_text"]
-    .apply(normalize_text)
-)
+df["complaint_text_normalized"] = df["complaint_text"].apply(normalize_text)
 
 
 # ============================================================
@@ -251,7 +212,6 @@ df["complaint_text_normalized"] = (
 # ============================================================
 
 def create_linkage_text(row):
-    """Build a semantic representation from complaint and normalized fields."""
     parts = [
         row.get("complaint_text", ""),
         row.get("crime_category", ""),
@@ -274,10 +234,7 @@ def create_linkage_text(row):
     )
 
 
-df["linkage_text"] = df.apply(
-    create_linkage_text,
-    axis=1
-)
+df["linkage_text"] = df.apply(create_linkage_text, axis=1)
 
 
 # ============================================================
@@ -285,64 +242,54 @@ df["linkage_text"] = df.apply(
 # ============================================================
 
 print("Loading embedding model...")
-
-embedding_model = SentenceTransformer(
-    EMBEDDING_MODEL
-)
-
+embedding_model = SentenceTransformer(EMBEDDING_MODEL)
 print("Embedding model loaded.")
 
 
 # ============================================================
-# PRE-COMPUTE HISTORICAL EMBEDDINGS
+# PRE-COMPUTE HISTORICAL EMBEDDINGS (WITH CACHING)
 # ============================================================
 
-print("Creating historical embeddings...")
-
-historical_embeddings = embedding_model.encode(
-    df["linkage_text"].tolist(),
-    normalize_embeddings=True,
-    show_progress_bar=True
+EMBEDDING_CACHE_FILE = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "historical_embeddings.npy"
 )
 
-print(
-    "Embedding matrix:",
-    historical_embeddings.shape
-)
+if os.path.exists(EMBEDDING_CACHE_FILE):
+    print("Loading pre-computed historical embeddings from cache...")
+    historical_embeddings = np.load(EMBEDDING_CACHE_FILE)
+    print(f"✅ Embeddings loaded instantly! Shape: {historical_embeddings.shape}")
+else:
+    print("⚠️ Cache not found. Creating historical embeddings for the first time...")
+    print("   (This will take ~45 mins, but only happens ONCE!)")
+    
+    historical_embeddings = embedding_model.encode(
+        df["linkage_text"].tolist(),
+        normalize_embeddings=True,
+        show_progress_bar=True
+    )
+    
+    np.save(EMBEDDING_CACHE_FILE, historical_embeddings)
+    print(f"✅ Embeddings computed and saved to {EMBEDDING_CACHE_FILE}")
+
+print("Embedding matrix:", historical_embeddings.shape)
 
 
 # ============================================================
 # BUILD VALUE FREQUENCY INDEX
 # ============================================================
-#
-# This is the key research improvement.
-#
-# A signal appearing in many historical cases is less distinctive.
-# A signal appearing in very few cases is more distinctive.
-#
-# Example:
-#
-# WhatsApp -> many cases -> low specificity
-# Fake Processing Fee -> fewer cases -> higher specificity
-# Specific UPI ID -> very few cases -> very high specificity
-# ============================================================
 
 VALUE_DOCUMENT_FREQUENCY = {}
 
 for field in LIST_FIELDS:
-
     frequency = {}
-
     if field + "_set" not in df.columns:
         VALUE_DOCUMENT_FREQUENCY[field] = frequency
         continue
 
     for values in df[field + "_set"]:
-
         for value in values:
-            frequency[value] = (
-                frequency.get(value, 0) + 1
-            )
+            frequency[value] = frequency.get(value, 0) + 1
 
     VALUE_DOCUMENT_FREQUENCY[field] = frequency
 
@@ -352,48 +299,21 @@ for field in LIST_FIELDS:
 # ============================================================
 
 def signal_specificity(field, value):
-
-    """
-    Returns an approximate distinctiveness value between 0 and 1.
-
-    Higher = rarer in the historical repository.
-
-    This is an evidence weighting factor, NOT a probability.
-    """
-
-    frequency = VALUE_DOCUMENT_FREQUENCY.get(
-        field,
-        {}
-    )
-
-    document_frequency = frequency.get(
-        value,
-        0
-    )
-
+    frequency = VALUE_DOCUMENT_FREQUENCY.get(field, {})
+    document_frequency = frequency.get(value, 0)
     total_cases = max(len(df), 1)
 
     if document_frequency <= 0:
         return 1.0
 
-    # Smoothed inverse-document-frequency style score.
-    idf = math.log(
-        (total_cases + 1) /
-        (document_frequency + 1)
-    )
-
-    max_idf = math.log(
-        total_cases + 1
-    )
+    idf = math.log((total_cases + 1) / (document_frequency + 1))
+    max_idf = math.log(total_cases + 1)
 
     if max_idf == 0:
         return 0.0
 
     score = idf / max_idf
-
-    return float(
-        max(0.0, min(1.0, score))
-    )
+    return float(max(0.0, min(1.0, score)))
 
 
 # ============================================================
@@ -401,173 +321,67 @@ def signal_specificity(field, value):
 # ============================================================
 
 def jaccard_similarity(set_a, set_b):
-
     if not set_a or not set_b:
         return 0.0
-
-    intersection = len(
-        set_a & set_b
-    )
-
-    union = len(
-        set_a | set_b
-    )
-
+    intersection = len(set_a & set_b)
+    union = len(set_a | set_b)
     if union == 0:
         return 0.0
-
     return intersection / union
 
 
-# ============================================================
-# SHARED VALUES
-# ============================================================
-
-def get_shared_values(
-    set_a,
-    set_b
-):
-
+def get_shared_values(set_a, set_b):
     if not set_a or not set_b:
         return []
-
-    return sorted(
-        set_a & set_b
-    )
+    return sorted(set_a & set_b)
 
 
-# ============================================================
-# SPECIFICITY-AWARE LIST SIMILARITY
-# ============================================================
-
-def specificity_adjusted_similarity(
-    field,
-    set_a,
-    set_b
-):
-
-    shared = get_shared_values(
-        set_a,
-        set_b
-    )
-
+def specificity_adjusted_similarity(field, set_a, set_b):
+    shared = get_shared_values(set_a, set_b)
     if not shared:
         return 0.0, [], []
 
-    raw_similarity = jaccard_similarity(
-        set_a,
-        set_b
-    )
-
+    raw_similarity = jaccard_similarity(set_a, set_b)
     specificities = []
 
     for value in shared:
+        specificity = signal_specificity(field, value)
+        specificities.append(specificity)
 
-        specificity = signal_specificity(
-            field,
-            value
-        )
-
-        specificities.append(
-            specificity
-        )
-
-    # Use the strongest shared signal.
-    #
-    # This prevents several common signals from
-    # overpowering one distinctive signal.
-    strongest_specificity = max(
-        specificities
-    )
-
-    adjusted_score = (
-        raw_similarity *
-        strongest_specificity
-    )
+    strongest_specificity = max(specificities)
+    adjusted_score = raw_similarity * strongest_specificity
 
     evidence = []
-
-    for value, specificity in zip(
-        shared,
-        specificities
-    ):
-
+    for value, specificity in zip(shared, specificities):
         if specificity >= 0.75:
             level = "Distinctive"
-
         elif specificity >= 0.40:
             level = "Moderately distinctive"
-
         else:
             level = "Common"
-
         evidence.append({
             "value": value,
-            "specificity": round(
-                specificity,
-                4
-            ),
+            "specificity": round(specificity, 4),
             "level": level
         })
 
-    return (
-        adjusted_score,
-        shared,
-        evidence
-    )
+    return adjusted_score, shared, evidence
 
 
 # ============================================================
 # CRIME SIMILARITY
 # ============================================================
 
-def crime_similarity(
-    query,
-    case
-):
+def crime_similarity(query, case):
+    query_sub = normalize_text(query.get("crime_subcategory", ""))
+    case_sub = normalize_text(case.get("crime_subcategory", ""))
+    query_cat = normalize_text(query.get("crime_category", ""))
+    case_cat = normalize_text(case.get("crime_category", ""))
 
-    query_sub = normalize_text(
-        query.get(
-            "crime_subcategory",
-            ""
-        )
-    )
-
-    case_sub = normalize_text(
-        case.get(
-            "crime_subcategory",
-            ""
-        )
-    )
-
-    query_cat = normalize_text(
-        query.get(
-            "crime_category",
-            ""
-        )
-    )
-
-    case_cat = normalize_text(
-        case.get(
-            "crime_category",
-            ""
-        )
-    )
-
-    if (
-        query_sub
-        and case_sub
-        and query_sub == case_sub
-    ):
+    if query_sub and case_sub and query_sub == case_sub:
         return 1.0
-
-    if (
-        query_cat
-        and case_cat
-        and query_cat == case_cat
-    ):
+    if query_cat and case_cat and query_cat == case_cat:
         return 0.5
-
     return 0.0
 
 
@@ -608,14 +422,6 @@ FIELD_LABELS = {
 # ============================================================
 
 def calculate_linkage_score(query, case, semantic_score):
-    """Return a weighted ranking score and transparent component evidence.
-
-    Semantic similarity is capped at 35% of the final score. Structured
-    fields contribute only when present in the query, but a present query
-    field with no match contributes zero rather than disappearing from the
-    denominator. This prevents semantic-only cases from receiving inflated
-    70-80% scores simply because no structured indicators matched.
-    """
     component_scores = {
         "semantic": max(0.0, min(1.0, float(semantic_score))),
         "crime": crime_similarity(query, case),
@@ -648,16 +454,17 @@ def calculate_linkage_score(query, case, semantic_score):
         "person_reference": "person_references",
     }
 
-    # Categorical crime overlap is useful pattern evidence, but not a unique identifier.
     crime_evidence = []
     q_sub = normalize_text(query.get("crime_subcategory", ""))
     c_sub = normalize_text(case.get("crime_subcategory", ""))
     q_cat = normalize_text(query.get("crime_category", ""))
     c_cat = normalize_text(case.get("crime_category", ""))
+    
     if q_sub and c_sub and q_sub == c_sub:
         crime_evidence.append({"value": str(case.get("crime_subcategory")), "specificity": 0.25, "level": "Common"})
     elif q_cat and c_cat and q_cat == c_cat:
         crime_evidence.append({"value": str(case.get("crime_category")), "specificity": 0.15, "level": "Common"})
+        
     evidence_details["crime"] = {
         "raw_similarity": component_scores["crime"],
         "specificity_adjusted": component_scores["crime"],
@@ -689,6 +496,7 @@ def calculate_linkage_score(query, case, semantic_score):
         structured_weighted_score / structured_available_weight
         if structured_available_weight > 0 else 0.0
     )
+    
     final_score = (
         0.35 * component_scores["semantic"]
         + 0.15 * component_scores["crime"]
@@ -696,7 +504,6 @@ def calculate_linkage_score(query, case, semantic_score):
     )
     final_score = max(0.0, min(1.0, final_score))
 
-    # Contributions sum to the final score and are useful for auditing ranking.
     contribution_breakdown = {
         "semantic": round(0.35 * component_scores["semantic"], 4),
         "crime": round(0.15 * component_scores["crime"], 4),
@@ -713,25 +520,17 @@ def calculate_linkage_score(query, case, semantic_score):
     return final_score, component_scores, evidence_details, contribution_breakdown
 
 
-
 # ============================================================
 # RELATIONSHIP CLASSIFICATION
 # ============================================================
 
 def classify_relationship(score):
-
     if score >= POTENTIAL_RELATIONSHIP_THRESHOLD:
-
         return "Potential relationship"
-
     elif score >= SHARED_PATTERN_THRESHOLD:
-
         return "Possible shared pattern"
-
     elif score >= WEAK_SIMILARITY_THRESHOLD:
-
         return "Weak similarity"
-
     return "No significant relationship"
 
 
@@ -739,150 +538,50 @@ def classify_relationship(score):
 # EXPLANATION GENERATOR
 # ============================================================
 
-def generate_explanation(
-    component_scores,
-    evidence_details
-):
-
+def generate_explanation(component_scores, evidence_details):
     explanations = []
-
     distinctive_signals = []
     moderate_signals = []
     common_signals = []
 
-    # --------------------------------------------------------
-    # Semantic
-    # --------------------------------------------------------
-
-    semantic = component_scores[
-        "semantic"
-    ]
-
+    semantic = component_scores["semantic"]
     if semantic >= 0.70:
-
-        explanations.append(
-            "Strong semantic similarity"
-        )
-
+        explanations.append("Strong semantic similarity")
     elif semantic >= 0.50:
+        explanations.append("Moderate semantic similarity")
 
-        explanations.append(
-            "Moderate semantic similarity"
-        )
-
-    # --------------------------------------------------------
-    # Crime
-    # --------------------------------------------------------
-
-    crime = component_scores[
-        "crime"
-    ]
-
+    crime = component_scores["crime"]
     if crime == 1.0:
-
-        explanations.append(
-            "Same crime subcategory"
-        )
-
+        explanations.append("Same crime subcategory")
     elif crime == 0.5:
-
-        explanations.append(
-            "Same crime category"
-        )
-
-    # --------------------------------------------------------
-    # Structured evidence
-    # --------------------------------------------------------
+        explanations.append("Same crime category")
 
     for field, details in evidence_details.items():
-
-        evidence = details[
-            "evidence"
-        ]
-
+        evidence = details["evidence"]
         if not evidence:
             continue
-
-        label = FIELD_LABELS.get(
-            field,
-            field
-        )
-
+        label = FIELD_LABELS.get(field, field)
         for item in evidence:
-
-            value = item[
-                "value"
-            ]
-
-            level = item[
-                "level"
-            ]
-
+            value = item["value"]
+            level = item["level"]
             if level == "Distinctive":
-
-                distinctive_signals.append({
-                    "field": label,
-                    "value": value
-                })
-
+                distinctive_signals.append({"field": label, "value": value})
             elif level == "Moderately distinctive":
-
-                moderate_signals.append({
-                    "field": label,
-                    "value": value
-                })
-
+                moderate_signals.append({"field": label, "value": value})
             else:
-
-                common_signals.append({
-                    "field": label,
-                    "value": value
-                })
-
-    # --------------------------------------------------------
-    # Human-readable explanations
-    # --------------------------------------------------------
+                common_signals.append({"field": label, "value": value})
 
     for item in distinctive_signals:
-
-        explanations.append(
-            f"Distinctive shared {item['field'].lower()}: "
-            f"{item['value']}"
-        )
-
+        explanations.append(f"Distinctive shared {item['field'].lower()}: {item['value']}")
     for item in moderate_signals:
-
-        explanations.append(
-            f"Shared {item['field'].lower()}: "
-            f"{item['value']}"
-        )
-
-    # Keep common evidence limited.
-    # These are contextual rather than strong linkage evidence.
+        explanations.append(f"Shared {item['field'].lower()}: {item['value']}")
     for item in common_signals[:4]:
-
-        explanations.append(
-            f"Common shared pattern: "
-            f"{item['field'].lower()} = "
-            f"{item['value']}"
-        )
-
-    # --------------------------------------------------------
-    # Explicitly identify absence of distinctive evidence
-    # --------------------------------------------------------
+        explanations.append(f"Common shared pattern: {item['field'].lower()} = {item['value']}")
 
     if not distinctive_signals:
-
-        explanations.append(
-            "No distinctive identifier was shared "
-            "between the incidents"
-        )
-
+        explanations.append("No distinctive identifier was shared between the incidents")
     if not explanations:
-
-        explanations.append(
-            "Similarity primarily based on complaint semantics"
-        )
+        explanations.append("Similarity primarily based on complaint semantics")
 
     return explanations
 
@@ -891,50 +590,25 @@ def generate_explanation(
 # EVIDENCE SUMMARY
 # ============================================================
 
-def build_evidence_summary(
-    evidence_details
-):
-
+def build_evidence_summary(evidence_details):
     distinctive = []
     moderate = []
     common = []
 
     for field, details in evidence_details.items():
-
-        label = FIELD_LABELS.get(
-            field,
-            field
-        )
-
-        for evidence in details.get(
-            "evidence",
-            []
-        ):
-
+        label = FIELD_LABELS.get(field, field)
+        for evidence in details.get("evidence", []):
             item = {
                 "field": label,
-                "value": evidence[
-                    "value"
-                ],
-                "specificity": evidence[
-                    "specificity"
-                ]
+                "value": evidence["value"],
+                "specificity": evidence["specificity"]
             }
-
-            level = evidence[
-                "level"
-            ]
-
+            level = evidence["level"]
             if level == "Distinctive":
-
                 distinctive.append(item)
-
             elif level == "Moderately distinctive":
-
                 moderate.append(item)
-
             else:
-
                 common.append(item)
 
     return {
@@ -957,7 +631,6 @@ def _first_present(mapping, *keys):
 
 
 def _query_value(value, field):
-    """Normalize one query field into a list without breaking comma-bearing locations."""
     if value is None:
         return []
     if isinstance(value, (list, tuple, set)):
@@ -969,8 +642,6 @@ def _query_value(value, field):
         text = str(item).strip()
         if not text or text.lower() in {"nan", "none", "null", "[]"}:
             continue
-        # Channel lists from the NLP service may be comma-separated, while the
-        # master CSV uses semicolons. Do not split locations/organizations on commas.
         if field == "channels":
             output.extend(part.strip() for part in re.split(r"[;,]", text) if part.strip())
         else:
@@ -979,7 +650,6 @@ def _query_value(value, field):
 
 
 def find_related_cases(incident, top_k=5):
-    """Rank historical master cases with evidence-backed, calibrated scores."""
     if not isinstance(incident, dict):
         raise ValueError("Incident must be a dictionary")
 
@@ -1009,8 +679,6 @@ def find_related_cases(incident, top_k=5):
             if candidate is not None:
                 query[canonical] = candidate
 
-    # Expand URL values to domains too, so the same host can be linked even
-    # when two reports contain different paths on that host.
     raw_urls = _query_value(query.get("urls", []), "urls")
     try:
         from urllib.parse import urlparse
@@ -1093,7 +761,6 @@ def find_related_cases(incident, top_k=5):
             },
         })
 
-    # Prefer higher scores, then more distinctive and structured evidence.
     results.sort(
         key=lambda result: (
             bool(result["evidence"]["distinctive"]),
@@ -1106,7 +773,6 @@ def find_related_cases(incident, top_k=5):
     )
     requested_k = max(1, int(top_k))
 
-    # Primary results require the stronger shared-pattern threshold.
     meaningful_results = [
         result for result in results
         if result["score"] >= SHARED_PATTERN_THRESHOLD
@@ -1114,10 +780,6 @@ def find_related_cases(incident, top_k=5):
     if meaningful_results:
         return meaningful_results[:requested_k]
 
-    # If none reaches the primary threshold, retain candidates suitable for
-    # cautious investigator review instead of returning an empty list.
-    # classify_relationship() labels these as "Weak similarity" (0.25-0.45).
-    # This is a review fallback, not a claim that cases are connected.
     review_candidates = [
         result for result in results
         if result["score"] >= WEAK_SIMILARITY_THRESHOLD
@@ -1126,7 +788,6 @@ def find_related_cases(incident, top_k=5):
 
 
 def get_case_by_id(case_id):
-    """Return one master-dataset case by its actual case_id, or None."""
     if "case_id" not in df.columns:
         return None
     matches = df[df["case_id"].astype(str).str.strip() == str(case_id).strip()]
@@ -1141,5 +802,4 @@ def get_case_by_id(case_id):
             result[key] = value.item()
         else:
             result[key] = value
-    # Keep API payloads focused; internal normalized set columns are not public fields.
     return {key: value for key, value in result.items() if not key.endswith("_set") and key != "complaint_text_normalized" and key != "linkage_text"}

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,418 +8,151 @@
     <link rel="stylesheet" href="../css/style.css">
 
     <style>
-        #content {
-            min-width: 0;
-            color: #e9f1f8;
-        }
-
-        #content .page-head {
-            margin-bottom: 28px;
-        }
-
-        #content .page-head h1 {
-            color: #e9f1f8;
-            font-family: 'Space Grotesk', sans-serif;
-            font-size: clamp(25px, 2.4vw, 34px);
-        }
-
-        #content .page-head p,
-        #content .card-sub {
-            color: #8fa0b6;
-            line-height: 1.7;
-        }
-
+        #content { min-width: 0; color: #e9f1f8; }
+        #content .page-head { margin-bottom: 28px; }
+        #content .page-head h1 { color: #e9f1f8; font-family: 'Space Grotesk', sans-serif; font-size: clamp(25px, 2.4vw, 34px); }
+        #content .page-head p, #content .card-sub { color: #8fa0b6; line-height: 1.7; }
+        
         #content > .card {
-            position: relative;
-            min-width: 0;
-            margin: 0 0 22px;
-            padding: 25px;
-            border: 1px solid rgba(148,197,224,.20);
-            border-radius: 0;
-            background: linear-gradient(145deg, #0d1420, #080d16);
-            color: #e9f1f8;
+            position: relative; min-width: 0; margin: 0 0 22px; padding: 25px;
+            border: 1px solid rgba(148,197,224,.20); border-radius: 0;
+            background: linear-gradient(145deg, #0d1420, #080d16); color: #e9f1f8;
             box-shadow: 0 16px 45px rgba(0,0,0,.16);
         }
-
-        #content > .card::before,
-        #content > .card::after {
-            content: "";
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            pointer-events: none;
+        #content > .card::before, #content > .card::after {
+            content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none;
         }
+        #content > .card::before { top: -1px; left: -1px; border-top: 2px solid #54d9ff; border-left: 2px solid #54d9ff; }
+        #content > .card::after { bottom: -1px; right: -1px; border-bottom: 2px solid #54d9ff; border-right: 2px solid #54d9ff; }
 
-        #content > .card::before {
-            top: -1px;
-            left: -1px;
-            border-top: 2px solid #54d9ff;
-            border-left: 2px solid #54d9ff;
-        }
-
-        #content > .card::after {
-            bottom: -1px;
-            right: -1px;
-            border-bottom: 2px solid #54d9ff;
-            border-right: 2px solid #54d9ff;
-        }
-
-        #content .section-head {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 16px;
-            margin-bottom: 18px;
-        }
-
-        #content .section-head h3 {
-            margin: 0 0 7px;
-            color: #e9f1f8;
-            font: 600 19px 'Space Grotesk', sans-serif;
-        }
-
-        #content .card-sub {
-            margin: 0;
-            font-size: 13px;
-        }
+        #content .section-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 18px; }
+        #content .section-head h3 { margin: 0 0 7px; color: #e9f1f8; font: 600 19px 'Space Grotesk', sans-serif; }
+        #content .card-sub { margin: 0; font-size: 13px; }
 
         #content .linkage-input {
-            display: block;
-            width: 100%;
-            min-width: 0;
-            min-height: 210px;
-            padding: 15px 16px;
-            resize: vertical;
-            border: 1px solid rgba(148,197,224,.28);
-            border-radius: 0;
-            outline: none;
-            background: #060910;
-            color: #e9f1f8;
-            font: 400 14px/1.75 'IBM Plex Sans', sans-serif;
-            box-sizing: border-box;
+            display: block; width: 100%; min-width: 0; min-height: 210px; padding: 15px 16px;
+            resize: vertical; border: 1px solid rgba(148,197,224,.28); border-radius: 0; outline: none;
+            background: #060910; color: #e9f1f8; font: 400 14px/1.75 'IBM Plex Sans', sans-serif; box-sizing: border-box;
         }
+        #content .linkage-input::placeholder { color: #5b6a80; }
+        #content .linkage-input:focus { border-color: #54d9ff; box-shadow: 0 0 0 3px rgba(84,217,255,.09); }
 
-        #content .linkage-input::placeholder {
-            color: #5b6a80;
+        #content .analysis-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+        #content .analysis-actions .btn, #content .review-toggle, #content #linkage-next .btn-primary {
+            display: inline-flex; align-items: center; justify-content: center; min-height: 42px;
+            padding: 10px 18px; border-radius: 0; font: 500 13px 'IBM Plex Sans', sans-serif;
+            cursor: pointer; text-decoration: none;
         }
+        #content .btn-primary, #content .review-toggle { border: 0; background: #54d9ff; color: #05070d; font-weight: 600; }
+        #content .btn-primary:hover, #content .review-toggle:hover { filter: brightness(1.12); }
+        #content .btn-secondary { border: 1px solid rgba(148,197,224,.28); background: transparent; color: #e9f1f8; }
+        #content .btn-secondary:hover { border-color: #54d9ff; background: rgba(84,217,255,.08); }
+        #content button:disabled { opacity: .55; cursor: wait; }
 
-        #content .linkage-input:focus {
-            border-color: #54d9ff;
-            box-shadow: 0 0 0 3px rgba(84,217,255,.09);
-        }
-
-        #content .analysis-actions {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-top: 18px;
-        }
-
-        #content .analysis-actions .btn,
-        #content .review-toggle,
-        #content #linkage-next .btn-primary {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 42px;
-            padding: 10px 18px;
-            border-radius: 0;
-            font: 500 13px 'IBM Plex Sans', sans-serif;
-            cursor: pointer;
-            text-decoration: none;
-        }
-
-        #content .btn-primary,
-        #content .review-toggle {
-            border: 0;
-            background: #54d9ff;
-            color: #05070d;
-            font-weight: 600;
-        }
-
-        #content .btn-primary:hover,
-        #content .review-toggle:hover {
-            filter: brightness(1.12);
-        }
-
-        #content .btn-secondary {
-            border: 1px solid rgba(148,197,224,.28);
-            background: transparent;
-            color: #e9f1f8;
-        }
-
-        #content .btn-secondary:hover {
-            border-color: #54d9ff;
-            background: rgba(84,217,255,.08);
-        }
-
-        #content button:disabled {
-            opacity: .55;
-            cursor: wait;
-        }
-
-        #content .status-message {
-            margin-top: 16px;
-        }
-
+        #content .status-message { margin-top: 16px; }
         #content .status-message .alert {
-            padding: 15px 17px;
-            border: 1px solid rgba(148,197,224,.20);
-            border-left: 3px solid #54d9ff;
-            background: rgba(84,217,255,.055);
-            color: #8fa0b6;
-            font-size: 13px;
-            line-height: 1.7;
+            padding: 15px 17px; border: 1px solid rgba(148,197,224,.20); border-left: 3px solid #54d9ff;
+            background: rgba(84,217,255,.055); color: #8fa0b6; font-size: 13px; line-height: 1.7;
         }
-
-        #content .status-message .alert strong {
-            color: #e9f1f8;
-        }
-
-        #content .status-message .alert-danger {
-            border-left-color: #ff7a7a;
-            background: rgba(255,122,122,.055);
-        }
-
-        #content .status-message .alert-success {
-            border-left-color: #5ee69b;
-            background: rgba(94,230,155,.055);
-        }
+        #content .status-message .alert strong { color: #e9f1f8; }
+        #content .status-message .alert-danger { border-left-color: #ff7a7a; background: rgba(255,122,122,.055); }
+        #content .status-message .alert-success { border-left-color: #5ee69b; background: rgba(94,230,155,.055); }
 
         #content .tag {
-            display: inline-flex;
-            align-items: center;
-            padding: 5px 10px;
-            border: 1px solid rgba(84,217,255,.30);
-            background: rgba(84,217,255,.08);
-            color: #54d9ff;
-            font: 500 10px 'IBM Plex Mono', monospace;
-            letter-spacing: .04em;
+            display: inline-flex; align-items: center; padding: 5px 10px;
+            border: 1px solid rgba(84,217,255,.30); background: rgba(84,217,255,.08);
+            color: #54d9ff; font: 500 10px 'IBM Plex Mono', monospace; letter-spacing: .04em;
         }
 
-        /* Toggle and hidden details */
+        #content .review-toggle { gap: 10px; margin: 0; }
+        #content #incident-details-content[hidden] { display: none !important; }
+        #content #incident-details-content { margin-top: 22px; }
 
-        #content .review-toggle {
-            gap: 10px;
-            margin: 0;
-        }
+        #content .review-context-item { margin-bottom: 10px; }
+        #content .review-context-item:last-child { margin-bottom: 0; }
+        #content .review-context { margin-top: 5px; color: #8fa0b6; font-size: 12px; line-height: 1.65; }
+        #content .review-context-label { color: #5b6a80; }
+        #content .review-not-provided { color: #5b6a80; font-style: italic; }
+        #content .review-divider { height: 1px; margin: 24px 0; background: rgba(148,197,224,.16); }
 
-        #content #incident-details-content[hidden] {
-            display: none !important;
-        }
-
-        #content #incident-details-content {
-            margin-top: 22px;
-        }
-
-        /* Citizen-review-style table */
-
-        #content .review-table-wrap {
-            width: 100%;
-            overflow-x: auto;
-            border: 1px solid rgba(148,197,224,.18);
-        }
-
-        #content .review-table {
-            width: 100%;
-            border-collapse: collapse;
-            color: #e9f1f8;
-            font-size: 13px;
-        }
-
-        #content .review-table th {
-            padding: 12px 14px;
-            text-align: left;
-            background: rgba(84,217,255,.055);
-            color: #8fa0b6;
-            font: 500 10px 'IBM Plex Mono', monospace;
-            letter-spacing: .07em;
-            text-transform: uppercase;
-            border-bottom: 1px solid rgba(148,197,224,.2);
-        }
-
-        #content .review-table td {
-            padding: 14px;
-            border-bottom: 1px solid rgba(148,197,224,.12);
-            vertical-align: top;
-            overflow-wrap: anywhere;
-        }
-
-        #content .review-table tbody tr:last-child td {
-            border-bottom: 0;
-        }
-
-        #content .review-table td:first-child {
-            min-width: 145px;
-            font-weight: 600;
-        }
-
-        #content .review-table td:nth-child(2) {
-            min-width: 220px;
-        }
-
-        #content .review-status {
-            display: inline-flex;
-            padding: 4px 9px;
-            border: 1px solid rgba(148,197,224,.22);
-            border-radius: 999px;
-            background: rgba(148,197,224,.06);
-            color: #8fa0b6;
-            font-size: 11px;
-            white-space: nowrap;
-        }
-
-        #content .review-status.extracted {
-            color: #5ee69b;
-            border-color: rgba(94,230,155,.3);
-            background: rgba(94,230,155,.07);
-        }
-
-        #content .review-status.confirm {
-            color: #ffb454;
-            border-color: rgba(255,180,84,.3);
-            background: rgba(255,180,84,.07);
-        }
-
-        #content .review-context-item {
-            margin-bottom: 10px;
-        }
-
-        #content .review-context-item:last-child {
-            margin-bottom: 0;
-        }
-
-        #content .review-context {
-            margin-top: 5px;
-            color: #8fa0b6;
-            font-size: 12px;
-            line-height: 1.65;
-        }
-
-        #content .review-context-label {
-            color: #5b6a80;
-        }
-
-        #content .review-not-provided {
-            color: #5b6a80;
-            font-style: italic;
-        }
-
-        #content .review-divider {
-            height: 1px;
-            margin: 24px 0;
-            background: rgba(148,197,224,.16);
-        }
-
-        #content .review-indicator-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            margin-top: 16px;
-        }
-
+        #content .review-indicator-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
         #content .review-indicator {
-            min-width: 0;
-            padding: 15px;
-            border: 1px solid rgba(148,197,224,.15);
-            background: rgba(5,7,13,.36);
-            overflow-wrap: anywhere;
+            min-width: 0; padding: 15px; border: 1px solid rgba(148,197,224,.15);
+            background: rgba(5,7,13,.36); overflow-wrap: anywhere;
         }
-
-        #content .review-indicator h4 {
-            margin: 0 0 12px;
-            color: #8fa0b6;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        #content .review-indicator-value {
-            color: #e9f1f8;
-            font-size: 13px;
-            line-height: 1.65;
-        }
-
-        /* Case matching panel */
+        #content .review-indicator h4 { margin: 0 0 12px; color: #8fa0b6; font-size: 12px; font-weight: 600; }
+        #content .review-indicator-value { color: #e9f1f8; font-size: 13px; line-height: 1.65; }
 
         #content .linkage-next {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 16px;
-            margin-top: 24px;
-            padding: 18px;
-            border: 1px solid rgba(84,217,255,.22);
-            border-left: 3px solid #54d9ff;
-            background: rgba(84,217,255,.045);
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+            margin-top: 24px; padding: 18px; border: 1px solid rgba(84,217,255,.22);
+            border-left: 3px solid #54d9ff; background: rgba(84,217,255,.045);
         }
+        #content .linkage-next-text { min-width: 0; flex: 1 1 250px; }
+        #content .linkage-next-text h4 { margin: 0 0 5px; color: #e9f1f8; font: 600 15px 'Space Grotesk', sans-serif; }
+        #content .linkage-next-text p { margin: 0; color: #8fa0b6; font-size: 12px; line-height: 1.65; }
 
-        #content .linkage-next-text {
-            min-width: 0;
-            flex: 1 1 250px;
+        /* =========================================
+           CITIZEN-STYLE GRID LAYOUT
+        ========================================= */
+        #content .incident-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+            border-top: 1px solid rgba(148,197,224,0.14); border-left: 1px solid rgba(148,197,224,0.14); margin-top: 16px;
         }
-
-        #content .linkage-next-text h4 {
-            margin: 0 0 5px;
-            color: #e9f1f8;
-            font: 600 15px 'Space Grotesk', sans-serif;
+        #content .field {
+            padding: 15px 14px; border-right: 1px solid rgba(148,197,224,0.14);
+            border-bottom: 1px solid rgba(148,197,224,0.14); min-width: 0; background: transparent;
         }
-
-        #content .linkage-next-text p {
-            margin: 0;
-            color: #8fa0b6;
-            font-size: 12px;
-            line-height: 1.65;
+        #content .field:nth-child(3n) { border-right: none; }
+        #content .field-label {
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.64rem; text-transform: uppercase;
+            letter-spacing: 0.08em; color: #5b6a80; font-weight: 500;
+            display: flex; justify-content: space-between; align-items: center; gap: 6px;
         }
+        #content .field-value {
+            font-family: 'IBM Plex Sans', sans-serif; font-size: 0.86rem; color: #e9f1f8;
+            font-weight: 500; margin-top: 5px; line-height: 1.45; word-break: break-word;
+        }
+        #content .field-value input.editable-input {
+            width: 100%; min-width: 0; background: transparent; border: 1px solid transparent;
+            color: #e9f1f8; font-family: 'IBM Plex Sans', sans-serif; font-size: 0.86rem; font-weight: 500;
+            padding: 4px 8px; border-radius: 4px; transition: all 0.2s ease; box-sizing: border-box;
+        }
+        #content .field-value input.editable-input:hover { background: rgba(148,197,224,0.05); border-color: rgba(148,197,224,0.15); }
+        #content .field-value input.editable-input:focus { background: #060910; border-color: #54d9ff; outline: none; box-shadow: 0 0 0 2px rgba(84,217,255,0.15); }
 
-        @media (max-width: 700px) {
-            #content > .card {
-                padding: 18px;
-            }
+        #content .status-badge {
+            font-size: 0.6rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+        }
+        #content .status-badge.extracted { color: #5ee69b; background: rgba(94,230,155,0.1); border: 1px solid rgba(94,230,155,0.3); }
+        #content .status-badge.confirm { color: #ffb454; background: rgba(255,180,84,0.1); border: 1px solid rgba(255,180,84,0.3); }
+        #content .status-badge.missing { color: #5b6a80; background: rgba(91,106,128,0.1); border: 1px solid rgba(91,106,128,0.3); }
 
-            #content .review-indicator-grid {
-                grid-template-columns: 1fr;
-            }
-
-            #content .analysis-actions {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            #content .analysis-actions .btn {
-                width: 100%;
-            }
-
-            #content .linkage-next {
-                align-items: stretch;
-                flex-direction: column;
-            }
-
-            #content #linkage-next .btn-primary {
-                width: 100%;
-            }
-
-            #content .review-table th,
-            #content .review-table td {
-                padding: 10px;
-            }
+        @media (max-width: 900px) {
+            #content .incident-grid { grid-template-columns: repeat(2, 1fr); }
+            #content .field:nth-child(3n) { border-right: 1px solid rgba(148,197,224,0.14); }
+            #content .field:nth-child(2n) { border-right: none; }
+        }
+        @media (max-width: 640px) {
+            #content .incident-grid { grid-template-columns: 1fr; }
+            #content .field { border-right: none !important; }
+            #content > .card { padding: 18px; }
+            #content .review-indicator-grid { grid-template-columns: 1fr; }
+            #content .analysis-actions { flex-direction: column; align-items: stretch; }
+            #content .analysis-actions .btn { width: 100%; }
+            #content .linkage-next { align-items: stretch; flex-direction: column; }
+            #content #linkage-next .btn-primary { width: 100%; }
         }
     </style>
 </head>
 
 <body>
-
 <script src="../js/data.js"></script>
 <script src="../js/app.js"></script>
 
 <script>
 "use strict";
-
-/* =========================================================
-   PAGE SHELL
-========================================================= */
 
 const c = shell("investigator", "Potential Linkages");
 
@@ -430,122 +162,106 @@ c.innerHTML = pageHead(
     `<a class="btn btn-secondary" href="cases.html">← Case Repository</a>`
 );
 
-
 /* =========================================================
    COMPLAINT INPUT
 ========================================================= */
-
 c.innerHTML += `
     <div class="card">
         <div class="section-head">
             <div>
                 <h3>Analyze Complaint</h3>
-                <p class="card-sub">
-                    Paste the complaint once. LinkageX will extract incident
-                    information and search historical cases automatically.
-                </p>
+                <p class="card-sub">Paste the complaint once. LinkageX will extract incident information and search historical cases automatically.</p>
             </div>
         </div>
-
-        <textarea
-            id="complaintText"
-            class="linkage-input"
-            placeholder="Paste or enter the cybercrime complaint here..."
-            aria-label="Cybercrime complaint"
-        ></textarea>
-
+        <textarea id="complaintText" class="linkage-input" placeholder="Paste or enter the cybercrime complaint here..." aria-label="Cybercrime complaint"></textarea>
         <div class="analysis-actions">
-            <button
-                id="linkageBtn"
-                class="btn btn-primary"
-                type="button"
-                onclick="runLinkage()"
-            >
-                Analyze Complaint &amp; Find Matches
-            </button>
-
-            <button
-                class="btn btn-secondary"
-                type="button"
-                onclick="clearPage()"
-            >
-                Clear
-            </button>
+            <button id="linkageBtn" class="btn btn-primary" type="button" onclick="runLinkage()">Analyze Complaint &amp; Find Matches</button>
+            <button class="btn btn-secondary" type="button" onclick="clearPage()">Clear</button>
         </div>
-
         <div id="loading" class="status-message" style="display:none;">
-            <div class="alert">
-                <strong>Analyzing complaint...</strong><br>
-                Extracting incident details and searching historical cases.
-                Please wait.
-            </div>
+            <div class="alert"><strong>Analyzing complaint...</strong><br>Extracting incident details and searching historical cases. Please wait.</div>
         </div>
-
         <div id="error" class="status-message" style="display:none;"></div>
         <div id="success" class="status-message" style="display:none;"></div>
     </div>
 `;
 
-
 /* =========================================================
-   RESULTS
-   Hidden until BOTH NLP and case matching succeed.
+   RESULTS (WITH VICTIM FOLLOW-UP FORM)
 ========================================================= */
-
 c.innerHTML += `
     <div id="incident-section" class="card" style="display:none;">
-
         <div class="section-head">
             <div>
                 <h3>Extracted Incident Details</h3>
-                <p class="card-sub">
-                    Review the information extracted from the submitted complaint.
-                    Missing details are not guessed.
-                </p>
+                <p class="card-sub">Review the information extracted from the submitted complaint. Missing details are not guessed.</p>
             </div>
-
             <span class="tag">NLP STRUCTURED</span>
         </div>
 
-        <button
-            id="toggleIncidentBtn"
-            class="review-toggle"
-            type="button"
-            aria-expanded="false"
-            aria-controls="incident-details-content"
-            onclick="toggleIncidentDetails()"
-        >
+        <button id="toggleIncidentBtn" class="review-toggle" type="button" aria-expanded="false" aria-controls="incident-details-content" onclick="toggleIncidentDetails()">
             View Extracted Incident Details ↓
         </button>
 
         <div id="incident-details-content" hidden>
             <div id="incident-grid"></div>
+
+            <!-- =========================================
+                 VICTIM FOLLOW-UP & ADDITIONAL DETAILS
+            ========================================= -->
+            <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(148,197,224,0.16);">
+                <div class="section-head">
+                    <div>
+                        <h3>Victim Follow-up & Additional Details</h3>
+                        <p class="card-sub">Add verified information collected directly from the victim during investigation.</p>
+                    </div>
+                    <span class="tag" style="border-color: rgba(94,230,155,0.30); background: rgba(94,230,155,0.08); color: #5ee69b;">VERIFIED DATA</span>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 16px;">
+                    <div>
+                        <label style="display:block; font-size:11px; color:#8fa0b6; margin-bottom:6px; font-family:'IBM Plex Mono',monospace; text-transform:uppercase;">Victim's Email</label>
+                        <input type="email" id="inv-victim-email" class="linkage-input" style="min-height:42px; font-size:13px;" placeholder="victim@example.com">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:11px; color:#8fa0b6; margin-bottom:6px; font-family:'IBM Plex Mono',monospace; text-transform:uppercase;">Victim's Phone</label>
+                        <input type="tel" id="inv-victim-phone" class="linkage-input" style="min-height:42px; font-size:13px;" placeholder="+91 9876543210">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:11px; color:#8fa0b6; margin-bottom:6px; font-family:'IBM Plex Mono',monospace; text-transform:uppercase;">Attacker's UPI ID (Verified)</label>
+                        <input type="text" id="inv-attacker-upi" class="linkage-input" style="min-height:42px; font-size:13px;" placeholder="scammer@ybl">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:11px; color:#8fa0b6; margin-bottom:6px; font-family:'IBM Plex Mono',monospace; text-transform:uppercase;">Transaction / UTR Reference</label>
+                        <input type="text" id="inv-txn-ref" class="linkage-input" style="min-height:42px; font-size:13px;" placeholder="UTR123456789">
+                    </div>
+                </div>
+
+                <div style="margin-top: 16px;">
+                    <label style="display:block; font-size:11px; color:#8fa0b6; margin-bottom:6px; font-family:'IBM Plex Mono',monospace; text-transform:uppercase;">Investigator Notes / Victim Statement</label>
+                    <textarea id="inv-notes" class="linkage-input" style="min-height:80px; font-size:13px;" placeholder="e.g., Victim confirmed they received a call from +91-9876543210 and transferred money at 2:00 PM..."></textarea>
+                </div>
+            </div>
         </div>
 
         <div id="linkage-next" class="linkage-next" style="display:none;">
             <div class="linkage-next-text">
                 <h4>Case Matching Complete</h4>
                 <p id="linkage-count"></p>
-                <p style="margin-top:8px;">
-                    Similarity indicates a possible pattern, not proof
-                    that the cases share an offender.
-                </p>
+                <p style="margin-top:8px;">Similarity indicates a possible pattern, not proof that the cases share an offender.</p>
             </div>
-
-            <a class="btn btn-primary" href="related-cases.html">
-                View Related Cases →
-            </a>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-primary" type="button" onclick="saveInvestigatorCase()" id="saveCaseBtn">＋ Save as Investigator Case</button>
+                <a class="btn btn-secondary" href="related-cases.html">View Related Cases →</a>
+            </div>
         </div>
     </div>
 `;
 
-
 /* =========================================================
-   CONFIGURATION
+   CONFIGURATION & HELPERS
 ========================================================= */
-
 const API_BASE = "http://127.0.0.1:5000";
-
 const complaintText = document.getElementById("complaintText");
 const linkageBtn = document.getElementById("linkageBtn");
 const loading = document.getElementById("loading");
@@ -558,695 +274,251 @@ const linkageCount = document.getElementById("linkage-count");
 const incidentDetailsContent = document.getElementById("incident-details-content");
 const toggleIncidentBtn = document.getElementById("toggleIncidentBtn");
 
-
-/* =========================================================
-   SECURITY / DISPLAY HELPERS
-========================================================= */
-
 function escapeHtml(value) {
-    return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+    return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
 
 function displayEntityItem(item) {
     if (item === null || item === undefined) return "";
-
-    if (typeof item === "string" || typeof item === "number") {
-        return String(item).trim();
-    }
-
-    if (Array.isArray(item)) {
-        return item.map(displayEntityItem).filter(Boolean).join(", ");
-    }
-
+    if (typeof item === "string" || typeof item === "number") return String(item).trim();
+    if (Array.isArray(item)) return item.map(displayEntityItem).filter(Boolean).join(", ");
     if (typeof item === "object") {
-        const preferredKeys = [
-            "value", "text", "number", "phone", "phone_number",
-            "email", "upi", "upi_id", "url", "domain", "address",
-            "identifier", "raw", "matched_text", "entity"
-        ];
-
+        const preferredKeys = ["value", "text", "number", "phone", "email", "upi", "upi_id", "url", "domain"];
         for (const key of preferredKeys) {
             const candidate = item[key];
-
-            if (
-                (typeof candidate === "string" ||
-                 typeof candidate === "number") &&
-                String(candidate).trim() !== ""
-            ) {
-                return String(candidate).trim();
-            }
+            if ((typeof candidate === "string" || typeof candidate === "number") && String(candidate).trim() !== "") return String(candidate).trim();
         }
-
-        return Object.values(item)
-            .filter(value =>
-                (typeof value === "string" ||
-                 typeof value === "number") &&
-                String(value).trim() !== ""
-            )
-            .map(String)
-            .join(" · ");
+        return Object.values(item).filter(value => (typeof value === "string" || typeof value === "number") && String(value).trim() !== "").map(String).join(" · ");
     }
-
     return "";
 }
 
 function displayValue(value) {
     if (value === null || value === undefined) return "";
-
-    if (Array.isArray(value)) {
-        return [...new Set(
-            value.map(displayEntityItem).filter(Boolean)
-        )].join(", ");
-    }
-
-    if (typeof value === "object") {
-        return displayEntityItem(value);
-    }
-
+    if (Array.isArray(value)) return [...new Set(value.map(displayEntityItem).filter(Boolean))].join(", ");
+    if (typeof value === "object") return displayEntityItem(value);
     return String(value).trim();
 }
 
 function hasValue(value) {
     if (value === null || value === undefined) return false;
-
-    if (Array.isArray(value)) {
-        return value.some(hasValue);
-    }
-
-    if (typeof value === "object") {
-        return Boolean(displayEntityItem(value));
-    }
-
+    if (Array.isArray(value)) return value.some(hasValue);
+    if (typeof value === "object") return Boolean(displayEntityItem(value));
     return String(value).trim() !== "";
 }
 
 function formatAmount(value) {
     if (value === null || value === undefined || value === "") return "";
-
-    if (Array.isArray(value)) {
-        return value.map(formatAmount).filter(Boolean).join(", ");
-    }
-
+    if (Array.isArray(value)) return value.map(formatAmount).filter(Boolean).join(", ");
     const raw = displayEntityItem(value);
     if (!raw) return "";
-
     const numeric = Number(raw);
-
-    if (Number.isFinite(numeric)) {
-        return "₹" + numeric.toLocaleString("en-IN");
-    }
-
+    if (Number.isFinite(numeric)) return "₹" + numeric.toLocaleString("en-IN");
     return raw;
 }
 
-
-/* =========================================================
-   EXTRACTION STATUS
-========================================================= */
-
-function statusFor(value, fieldName, missingFields) {
-    const aliases = {
-        deception: ["deception", "deception_method"],
-        channels: ["channels", "channel"],
-        crime_subcategory: ["crime_subcategory", "crime_type"],
-        locations: ["locations", "location", "incident_location"],
-        amounts: ["amounts", "amount"]
-    };
-
-    const names = aliases[fieldName] || [fieldName];
-
-    if (names.some(name => missingFields.includes(name))) {
-        return `
-            <span class="review-status confirm">
-                Needs confirmation
-            </span>
-        `;
-    }
-
-    if (hasValue(value)) {
-        return `
-            <span class="review-status extracted">
-                Extracted
-            </span>
-        `;
-    }
-
-    return `
-        <span class="review-status">
-            Not detected
-        </span>
-    `;
-}
-
-
-/* =========================================================
-   CONTEXTUAL DETAILS
-========================================================= */
-
 function contextualDetails(details, fallback, kind) {
     if (!Array.isArray(details) || details.length === 0) {
-        const text = kind === "amount"
-            ? formatAmount(fallback)
-            : displayValue(fallback);
-
-        return text
-            ? escapeHtml(text)
-            : '<span class="review-not-provided">Not provided</span>';
+        const text = kind === "amount" ? formatAmount(fallback) : displayValue(fallback);
+        return text ? escapeHtml(text) : '<span class="review-not-provided">Not provided</span>';
     }
-
     return details.map(item => {
         const rawValue = item && item.value;
-
-        const value = kind === "amount"
-            ? formatAmount(rawValue)
-            : displayEntityItem(rawValue);
-
-        const meaning = item && item.meaning
-            ? escapeHtml(item.meaning)
-            : "Context not established";
-
-        const context = item && item.context
-            ? `
-                <div class="review-context">
-                    <span class="review-context-label">Complaint context:</span>
-                    ${escapeHtml(item.context)}
-                </div>
-            `
-            : `
-                <div class="review-context">
-                    No matching sentence context was found.
-                </div>
-            `;
-
-        return `
-            <div class="review-context-item">
-                <div>
-                    <strong>${meaning}:</strong>
-                    ${escapeHtml(value || "Not provided")}
-                </div>
-                ${context}
-            </div>
-        `;
+        const value = kind === "amount" ? formatAmount(rawValue) : displayEntityItem(rawValue);
+        const meaning = item && item.meaning ? escapeHtml(item.meaning) : "Context not established";
+        const context = item && item.context ? `<div class="review-context"><span class="review-context-label">Complaint context:</span> ${escapeHtml(item.context)}</div>` : `<div class="review-context">No matching sentence context was found.</div>`;
+        return `<div class="review-context-item"><div><strong>${meaning}:</strong> ${escapeHtml(value || "Not provided")}</div>${context}</div>`;
     }).join("");
 }
 
-
-/* =========================================================
-   INDICATOR CARDS
-========================================================= */
-
 function indicatorCard(label, details, fallback, kind) {
-    return `
-        <div class="review-indicator">
-            <h4>${escapeHtml(label)}</h4>
-            <div class="review-indicator-value">
-                ${contextualDetails(details, fallback, kind)}
-            </div>
-        </div>
-    `;
+    return `<div class="review-indicator"><h4>${escapeHtml(label)}</h4><div class="review-indicator-value">${contextualDetails(details, fallback, kind)}</div></div>`;
 }
 
-
 /* =========================================================
-   RENDER STRUCTURED INCIDENT
-   Called only after both API requests succeed.
+   RENDER STRUCTURED INCIDENT (CITIZEN-STYLE GRID)
 ========================================================= */
-
 function displayIncident(incident, missingFields = []) {
-    if (!incident || typeof incident !== "object") {
-        throw new Error("The NLP service returned no structured incident.");
-    }
+    if (!incident || typeof incident !== "object") throw new Error("The NLP service returned no structured incident.");
 
     const fields = [
-        {
-            label: "Crime Category",
-            key: "crime_category",
-            value: incident.crime_category
-        },
-        {
-            label: "Crime Type",
-            key: "crime_subcategory",
-            value: incident.crime_subcategory
-        },
-        {
-            label: "Channel",
-            key: "channels",
-            value: incident.channels ?? incident.channel
-        },
-        {
-            label: "Deception Method",
-            key: "deception",
-            value: incident.deception ?? incident.deception_method
-        },
-        {
-            label: "Victim Action",
-            key: "victim_action",
-            value: incident.victim_action
-        },
-        {
-            label: "Attacker Action",
-            key: "attacker_action",
-            value: incident.attacker_action
-        },
-        {
-            label: "Outcome",
-            key: "outcome",
-            value: incident.outcome
-        },
-        {
-            label: "Payment Method",
-            key: "payment_method",
-            value: incident.payment_method
-        },
-        {
-            label: "Amount",
-            key: "amounts",
-            value: incident.amounts,
-            details: incident.amount_details,
-            kind: "amount"
-        },
-        {
-            label: "Organizations",
-            key: "organizations",
-            value: incident.organizations
-        },
-        {
-            label: "Location",
-            key: "locations",
-            value: hasValue(incident.location_mentions)
-                ? incident.location_mentions
-                : incident.locations,
-            details: incident.location_details,
-            kind: "location"
-        }
+        { label: "Crime Category", key: "crime_category", value: incident.crime_category },
+        { label: "Crime Type", key: "crime_subcategory", value: incident.crime_subcategory },
+        { label: "Channel", key: "channels", value: incident.channels ?? incident.channel },
+        { label: "Deception Method", key: "deception", value: incident.deception ?? incident.deception_method },
+        { label: "Victim Action", key: "victim_action", value: incident.victim_action },
+        { label: "Attacker Action", key: "attacker_action", value: incident.attacker_action },
+        { label: "Outcome", key: "outcome", value: incident.outcome },
+        { label: "Payment Method", key: "payment_method", value: incident.payment_method },
+        { label: "Amount", key: "amounts", value: incident.amounts, details: incident.amount_details, kind: "amount" },
+        { label: "Organizations", key: "organizations", value: incident.organizations },
+        { label: "Location", key: "locations", value: hasValue(incident.location_mentions) ? incident.location_mentions : incident.locations, details: incident.location_details, kind: "location" }
     ];
 
-    const rows = fields.map(field => {
-        let valueHtml;
+    const gridHtml = fields.map(field => {
+        let rawValue = displayValue(field.value);
+        let statusBadge = '<span class="status-badge extracted">Extracted</span>';
+        const fieldAliases = { deception: ["deception", "deception_method"], channels: ["channels", "channel"], crime_subcategory: ["crime_subcategory", "crime_type"], locations: ["locations", "location", "incident_location"], amounts: ["amounts", "amount"] };
+        const aliases = fieldAliases[field.key] || [field.key];
+        if (aliases.some(name => missingFields.includes(name))) statusBadge = '<span class="status-badge confirm">Needs Confirmation</span>';
+        else if (!rawValue) statusBadge = '<span class="status-badge missing">Not Detected</span>';
 
-        if (field.key === "amounts") {
-            valueHtml = contextualDetails(
-                field.details,
-                field.value,
-                "amount"
-            );
-        } else if (field.key === "locations") {
-            valueHtml = contextualDetails(
-                field.details,
-                field.value,
-                "location"
-            );
-        } else {
-            const value = displayValue(field.value);
-
-            valueHtml = value
-                ? escapeHtml(value)
-                : '<span class="review-not-provided">Not provided</span>';
-        }
-
-        return `
-            <tr>
-                <td>${escapeHtml(field.label)}</td>
-                <td>${valueHtml}</td>
-                <td>${statusFor(field.value, field.key, missingFields)}</td>
-            </tr>
-        `;
+        return `<div class="field"><div class="field-label">${escapeHtml(field.label)} ${statusBadge}</div><div class="field-value"><input type="text" class="editable-input" data-key="${field.key}" value="${escapeHtml(rawValue)}" placeholder="Not provided"></div></div>`;
     }).join("");
 
     const indicators = [
-        {
-            label: "Phone Numbers",
-            details: incident.phone_details,
-            fallback: incident.phones ?? incident.phone_numbers,
-            kind: "phone"
-        },
-        {
-            label: "Email Addresses",
-            details: incident.email_details,
-            fallback: incident.emails ?? incident.email_addresses,
-            kind: "email"
-        },
-        {
-            label: "UPI IDs",
-            details: incident.upi_details,
-            fallback: incident.upi_ids,
-            kind: "upi"
-        },
-        {
-            label: "URLs",
-            details: incident.url_details,
-            fallback: incident.urls,
-            kind: "url"
-        }
+        { label: "Phone Numbers", details: incident.phone_details, fallback: incident.phones ?? incident.phone_numbers, kind: "phone" },
+        { label: "Email Addresses", details: incident.email_details, fallback: incident.emails ?? incident.email_addresses, kind: "email" },
+        { label: "UPI IDs", details: incident.upi_details, fallback: incident.upi_ids, kind: "upi" },
+        { label: "URLs", details: incident.url_details, fallback: incident.urls, kind: "url" }
     ];
 
     incidentGrid.innerHTML = `
         <div>
-            <div class="section-head">
-                <div>
-                    <h3>Extracted Incident Information</h3>
-                    <p class="card-sub">
-                        NLP-generated representation of the complaint.
-                        Review the extracted information and its status.
-                    </p>
-                </div>
-            </div>
-
-            <div class="review-table-wrap">
-                <table class="review-table">
-                    <thead>
-                        <tr>
-                            <th>Field</th>
-                            <th>Extracted Information</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>${rows}</tbody>
-                </table>
-            </div>
-
+            <div class="section-head"><div><h3>Extracted Incident Information</h3><p class="card-sub">NLP-generated representation. <strong style="color:#54d9ff;">Click any field to edit or correct it before saving.</strong></p></div></div>
+            <div class="incident-grid">${gridHtml}</div>
             <div class="review-divider"></div>
-
-            <div class="section-head">
-                <div>
-                    <h3>Extracted Indicators</h3>
-                    <p class="card-sub">
-                        Additional identifiers detected in the complaint.
-                    </p>
-                </div>
-            </div>
-
-            <div class="review-indicator-grid">
-                ${indicators.map(item =>
-                    indicatorCard(
-                        item.label,
-                        item.details,
-                        item.fallback,
-                        item.kind
-                    )
-                ).join("")}
-            </div>
-
-            <p class="card-sub" style="margin-top:16px;">
-                “Not detected” means the information was not extracted.
-                It does not mean the information does not exist.
-                Contextual mentions are not automatically verified facts.
-            </p>
+            <div class="section-head"><div><h3>Extracted Indicators</h3><p class="card-sub">Additional identifiers detected in the complaint.</p></div></div>
+            <div class="review-indicator-grid">${indicators.map(item => indicatorCard(item.label, item.details, item.fallback, item.kind)).join("")}</div>
         </div>
     `;
 
-    // Keep details collapsed every time a new result is rendered.
-    incidentDetailsContent.hidden = true;
-    toggleIncidentBtn.textContent = "View Extracted Incident Details ↓";
-    toggleIncidentBtn.setAttribute("aria-expanded", "false");
+    incidentDetailsContent.hidden = false;
+    toggleIncidentBtn.textContent = "Hide Extracted Incident Details ↑";
+    toggleIncidentBtn.setAttribute("aria-expanded", "true");
 }
-
-
-/* =========================================================
-   SHOW / HIDE STRUCTURED DETAILS
-========================================================= */
 
 function toggleIncidentDetails() {
     const willOpen = incidentDetailsContent.hidden;
-
     incidentDetailsContent.hidden = !willOpen;
-
-    toggleIncidentBtn.textContent = willOpen
-        ? "Hide Extracted Incident Details ↑"
-        : "View Extracted Incident Details ↓";
-
-    toggleIncidentBtn.setAttribute(
-        "aria-expanded",
-        String(willOpen)
-    );
+    toggleIncidentBtn.textContent = willOpen ? "Hide Extracted Incident Details ↑" : "View Extracted Incident Details ↓";
+    toggleIncidentBtn.setAttribute("aria-expanded", String(willOpen));
 }
-
-
-/* =========================================================
-   API RESPONSE HELPERS
-========================================================= */
 
 async function readResponse(response, defaultMessage) {
     let data;
-
-    try {
-        data = await response.json();
-    } catch (error) {
-        throw new Error(
-            response.ok
-                ? "The backend returned an invalid JSON response."
-                : defaultMessage
-        );
-    }
-
-    if (!response.ok) {
-        throw new Error(
-            data.message ||
-            data.error ||
-            defaultMessage
-        );
-    }
-
+    try { data = await response.json(); } catch (error) { throw new Error(response.ok ? "The backend returned an invalid JSON response." : defaultMessage); }
+    if (!response.ok) throw new Error(data.message || data.error || defaultMessage);
     return data;
 }
 
-
-/* =========================================================
-   RUN NLP ANALYSIS + CASE MATCHING
-========================================================= */
-
 async function runLinkage() {
     const text = complaintText.value.trim();
-
-    if (!text) {
-        showError("Please enter a complaint before analyzing it.");
-        return;
-    }
-
+    if (!text) { showError("Please enter a complaint before analyzing it."); return; }
     hideMessages();
-
-    // Clear stale data so failed requests cannot leave old results visible.
-    sessionStorage.removeItem("linkageX_results");
-    sessionStorage.removeItem("linkageX_incident");
-    sessionStorage.removeItem("linkageX_original_complaint");
-
-    incidentSection.style.display = "none";
-    incidentGrid.innerHTML = "";
-    linkageNext.style.display = "none";
-
-    incidentDetailsContent.hidden = true;
-    toggleIncidentBtn.textContent = "View Extracted Incident Details ↓";
-    toggleIncidentBtn.setAttribute("aria-expanded", "false");
-
-    loading.style.display = "block";
-    linkageBtn.disabled = true;
+    sessionStorage.removeItem("linkageX_results"); sessionStorage.removeItem("linkageX_incident"); sessionStorage.removeItem("linkageX_original_complaint");
+    incidentSection.style.display = "none"; incidentGrid.innerHTML = ""; linkageNext.style.display = "none";
+    incidentDetailsContent.hidden = true; toggleIncidentBtn.textContent = "View Extracted Incident Details ↓"; toggleIncidentBtn.setAttribute("aria-expanded", "false");
+    loading.style.display = "block"; linkageBtn.disabled = true;
 
     try {
-        /*
-         * STEP 1: NLP ANALYSIS
-         */
-        const analyzeResponse = await fetch(
-            `${API_BASE}/api/analyze`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    complaint_text: text
-                })
-            }
-        );
-
-        const analyzeData = await readResponse(
-            analyzeResponse,
-            "Complaint analysis failed."
-        );
-
+        const analyzeResponse = await fetch(`${API_BASE}/api/analyze`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ complaint_text: text }) });
+        const analyzeData = await readResponse(analyzeResponse, "Complaint analysis failed.");
         const analysisData = analyzeData.data || {};
         const incident = analysisData.incident;
+        if (!incident || typeof incident !== "object") throw new Error("The analysis response did not contain structured incident data.");
+        const missingFields = Array.isArray(analysisData.missing_fields) ? analysisData.missing_fields : [];
 
-        if (!incident || typeof incident !== "object") {
-            throw new Error(
-                "The analysis response did not contain structured incident data."
-            );
-        }
-
-        const missingFields = Array.isArray(analysisData.missing_fields)
-            ? analysisData.missing_fields
-            : [];
-
-        /*
-         * STEP 2: CASE MATCHING
-         * Do not reveal the incident yet.
-         */
-        const linkageResponse = await fetch(
-            `${API_BASE}/api/linkage`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    incident: {
-                        ...incident,
-                        missing_fields: missingFields,
-                        complaint_text: incident.complaint_text || text
-                    },
-                    complaint_text: text
-                })
-            }
-        );
-
-        const linkageData = await readResponse(
-            linkageResponse,
-            "Case matching failed."
-        );
-
-        if (!Array.isArray(linkageData.results)) {
-            throw new Error(
-                "The case-matching response did not contain a valid results list."
-            );
-        }
-
+        const linkageResponse = await fetch(`${API_BASE}/api/linkage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ incident: { ...incident, missing_fields: missingFields, complaint_text: incident.complaint_text || text }, complaint_text: text }) });
+        const linkageData = await readResponse(linkageResponse, "Case matching failed.");
+        if (!Array.isArray(linkageData.results)) throw new Error("The case-matching response did not contain a valid results list.");
         const results = linkageData.results;
 
-        /*
-         * STEP 3: SAVE SUCCESSFUL RESULTS
-         */
-        const savedIncident = {
-            ...incident,
-            missing_fields: missingFields,
-            complaint_text: incident.complaint_text || text
-        };
+        const savedIncident = { ...incident, missing_fields: missingFields, complaint_text: incident.complaint_text || text };
+        sessionStorage.setItem("linkageX_incident", JSON.stringify(savedIncident));
+        sessionStorage.setItem("linkageX_original_complaint", text);
+        sessionStorage.setItem("linkageX_results", JSON.stringify(results));
 
-        sessionStorage.setItem(
-            "linkageX_incident",
-            JSON.stringify(savedIncident)
-        );
-
-        sessionStorage.setItem(
-            "linkageX_original_complaint",
-            text
-        );
-
-        sessionStorage.setItem(
-            "linkageX_results",
-            JSON.stringify(results)
-        );
-
-        /*
-         * STEP 4: RENDER AFTER BOTH REQUESTS SUCCEED
-         * Structured information is still collapsed.
-         */
         displayIncident(savedIncident, missingFields);
-
-        linkageCount.textContent = results.length
-            ? `${results.length} historical case(s) are ready for review.`
-            : "No historical case met the matching criteria. The incident can still be retained for future comparison.";
-
-        linkageNext.style.display = "flex";
-        incidentSection.style.display = "block";
-
-        showSuccess(
-            results.length
-                ? "Analysis and case matching are complete."
-                : "Analysis and case matching are complete. No matching cases were identified."
-        );
-
+        linkageCount.textContent = results.length ? `${results.length} historical case(s) are ready for review.` : "No historical case met the matching criteria. The incident can still be retained for future comparison.";
+        linkageNext.style.display = "flex"; incidentSection.style.display = "block";
+        showSuccess(results.length ? "Analysis and case matching are complete." : "Analysis and case matching are complete. No matching cases were identified.");
     } catch (error) {
         console.error("Linkage workflow error:", error);
-
-        // Hide all structured content when either step fails.
-        incidentSection.style.display = "none";
-        incidentGrid.innerHTML = "";
-        linkageNext.style.display = "none";
-
-        incidentDetailsContent.hidden = true;
-        toggleIncidentBtn.textContent = "View Extracted Incident Details ↓";
-        toggleIncidentBtn.setAttribute("aria-expanded", "false");
-
-        sessionStorage.removeItem("linkageX_results");
-        sessionStorage.removeItem("linkageX_incident");
-        sessionStorage.removeItem("linkageX_original_complaint");
-
-        showError(
-            error.message ||
-            "Unable to complete the analysis. Check that the LinkageX backend is running."
-        );
-
+        incidentSection.style.display = "none"; incidentGrid.innerHTML = ""; linkageNext.style.display = "none";
+        incidentDetailsContent.hidden = true; toggleIncidentBtn.textContent = "View Extracted Incident Details ↓"; toggleIncidentBtn.setAttribute("aria-expanded", "false");
+        sessionStorage.removeItem("linkageX_results"); sessionStorage.removeItem("linkageX_incident"); sessionStorage.removeItem("linkageX_original_complaint");
+        showError(error.message || "Unable to complete the analysis. Check that the LinkageX backend is running.");
     } finally {
-        loading.style.display = "none";
-        linkageBtn.disabled = false;
+        loading.style.display = "none"; linkageBtn.disabled = false;
     }
 }
 
-
-/* =========================================================
-   STATUS MESSAGES
-========================================================= */
-
-function hideMessages() {
-    errorBox.style.display = "none";
-    successBox.style.display = "none";
-    errorBox.innerHTML = "";
-    successBox.innerHTML = "";
-}
-
-function showError(message) {
-    errorBox.innerHTML = `
-        <div class="alert alert-danger">
-            <strong>Unable to complete workflow.</strong><br>
-            ${escapeHtml(message)}
-        </div>
-    `;
-
-    errorBox.style.display = "block";
-    successBox.style.display = "none";
-}
-
-function showSuccess(message) {
-    successBox.innerHTML = `
-        <div class="alert alert-success">
-            <strong>${escapeHtml(message)}</strong>
-        </div>
-    `;
-
-    successBox.style.display = "block";
-    errorBox.style.display = "none";
-}
-
-
-/* =========================================================
-   CLEAR PAGE
-========================================================= */
+function hideMessages() { errorBox.style.display = "none"; successBox.style.display = "none"; errorBox.innerHTML = ""; successBox.innerHTML = ""; }
+function showError(message) { errorBox.innerHTML = `<div class="alert alert-danger"><strong>Unable to complete workflow.</strong><br>${escapeHtml(message)}</div>`; errorBox.style.display = "block"; successBox.style.display = "none"; }
+function showSuccess(message) { successBox.innerHTML = `<div class="alert alert-success"><strong>${escapeHtml(message)}</strong></div>`; successBox.style.display = "block"; errorBox.style.display = "none"; }
 
 function clearPage() {
-    complaintText.value = "";
-    incidentGrid.innerHTML = "";
+    complaintText.value = ""; incidentGrid.innerHTML = ""; incidentSection.style.display = "none"; linkageNext.style.display = "none";
+    incidentDetailsContent.hidden = true; toggleIncidentBtn.textContent = "View Extracted Incident Details ↓"; toggleIncidentBtn.setAttribute("aria-expanded", "false");
+    loading.style.display = "none"; hideMessages(); linkageBtn.disabled = false;
+    sessionStorage.removeItem("linkageX_incident"); sessionStorage.removeItem("linkageX_results"); sessionStorage.removeItem("linkageX_original_complaint");
+}
 
-    incidentSection.style.display = "none";
-    linkageNext.style.display = "none";
+/* =========================================================
+   SAVE AS INVESTIGATOR CASE (WITH VICTIM FOLLOW-UP)
+========================================================= */
+async function saveInvestigatorCase() {
+    const btn = document.getElementById("saveCaseBtn");
+    const originalText = btn.innerHTML;
+    const complaintTextStr = sessionStorage.getItem("linkageX_original_complaint");
+    if (!complaintTextStr) { alert("No analyzed data found. Please run the analysis first."); return; }
 
-    incidentDetailsContent.hidden = true;
-    toggleIncidentBtn.textContent = "View Extracted Incident Details ↓";
-    toggleIncidentBtn.setAttribute("aria-expanded", "false");
+    const editedIncident = {};
+    const inputs = document.querySelectorAll('.editable-input');
+    inputs.forEach(input => {
+        const key = input.getAttribute('data-key');
+        const val = input.value.trim();
+        if (val && val.toLowerCase() !== "not provided") {
+            if (key === "amounts") {
+                const num = Number(val.replace(/[^0-9.]/g, ""));
+                editedIncident[key] = Number.isFinite(num) ? [num] : [val];
+            } else if (["channels", "deception", "victim_action", "attacker_action", "outcome", "organizations", "locations", "payment_method"].includes(key)) {
+                editedIncident[key] = val.split(",").map(s => s.trim()).filter(Boolean);
+            } else {
+                editedIncident[key] = val;
+            }
+        }
+    });
 
-    loading.style.display = "none";
-    hideMessages();
+    const originalIncidentStr = sessionStorage.getItem("linkageX_incident");
+    const originalIncident = originalIncidentStr ? JSON.parse(originalIncidentStr) : {};
+    const finalIncident = { ...originalIncident, ...editedIncident };
 
-    linkageBtn.disabled = false;
+    // SCRAPE THE NEW "VICTIM FOLLOW-UP" FORM
+    const victimEmail = document.getElementById("inv-victim-email").value.trim() || null;
+    const victimPhone = document.getElementById("inv-victim-phone").value.trim() || null;
+    const attackerUpi = document.getElementById("inv-attacker-upi").value.trim() || null;
+    const txnRef = document.getElementById("inv-txn-ref").value.trim() || null;
+    const invNotes = document.getElementById("inv-notes").value.trim() || null;
 
-    sessionStorage.removeItem("linkageX_incident");
-    sessionStorage.removeItem("linkageX_results");
-    sessionStorage.removeItem("linkageX_original_complaint");
+    if (attackerUpi) {
+        finalIncident.upi_ids = finalIncident.upi_ids || [];
+        const exists = finalIncident.upi_ids.some(u => (typeof u === 'object' ? u.value : u) === attackerUpi);
+        if (!exists) finalIncident.upi_ids.push({ value: attackerUpi, role: "ATTACKER" });
+    }
+    if (invNotes) finalIncident._investigator_notes = invNotes;
+
+    const payload = {
+        source_type: "INVESTIGATOR",
+        complaint_text: complaintTextStr,
+        incident: { ...finalIncident, victim_email: victimEmail, victim_phone: victimPhone, transaction_reference: txnRef },
+        needs_review: false
+    };
+
+    btn.innerHTML = "⏳ Saving to MySQL..."; btn.disabled = true;
+
+    try {
+        const res = await fetch("http://127.0.0.1:5000/api/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const result = await res.json();
+        if (res.ok && result.status === "success") {
+            btn.innerHTML = `✓ Saved: ${result.case_id}`; btn.style.background = "#5ee69b"; btn.style.color = "#05070d";
+        } else { throw new Error(result.message || "Unknown error"); }
+    } catch (error) {
+        console.error("Save error:", error); alert("Failed to save case: " + error.message);
+        btn.innerHTML = originalText; btn.disabled = false;
+    }
 }
 </script>
-
 </body>
 </html>
