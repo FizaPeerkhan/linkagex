@@ -288,15 +288,12 @@
         <!-- =================================================
              CREATE ACCOUNT
         ================================================== -->
-
-        <button
-          class="btn btn-secondary btn-lg"
-          type="button"
-          data-action="register"
-        >
-          Create Account
-        </button>
-
+        <a
+  href="register.html"
+  class="btn btn-secondary btn-lg">
+  Create Account
+</a>
+        
 
 
         <!-- =================================================
@@ -591,25 +588,7 @@
         // CREATE ACCOUNT
         // ==================================================
 
-        const registerButton =
-          document.querySelector(
-            '[data-action="register"]'
-          );
-
-
-        if (registerButton) {
-
-          registerButton.onclick =
-            () => {
-
-              window.location.href =
-                'register.html';
-
-            };
-
-        }
-
-
+       
 
         // ==================================================
         // FORGOT PASSWORD

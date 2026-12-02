@@ -498,7 +498,29 @@
 
         </label>
 
+        <!-- ACCOUNT TYPE -->
 
+        <label>
+          Account Type
+
+            <select id="accountType" required>
+            <option value="citizen">Citizen</option>
+            <option value="investigator">Investigator</option>
+            </select>
+        </label>
+
+
+        <!-- ORGANIZATION -->
+
+        <label id="organizationField" hidden>
+          Organization
+
+            <select id="organizationName">
+            <option value="">Select organization</option>
+            <option value="Police Department">Police Department</option>
+            <option value="Cyber Crime Department">Cyber Crime Department</option>
+            </select>
+        </label>
 
         <!-- MOBILE -->
 
@@ -837,7 +859,7 @@
       'DOMContentLoaded',
       () => {
 
-
+    
         // ==================================================
         // REGISTRATION
         // ==================================================
@@ -846,7 +868,30 @@
           document.getElementById(
             'registerForm'
           );
+        const accountType =
+  document.getElementById('accountType');
 
+const organizationField =
+  document.getElementById('organizationField');
+
+const organizationName =
+  document.getElementById('organizationName');
+
+
+accountType.addEventListener('change', () => {
+
+  const isInvestigator =
+    accountType.value === 'investigator';
+
+  organizationField.hidden = !isInvestigator;
+
+  organizationName.required = isInvestigator;
+
+  if (!isInvestigator) {
+    organizationName.value = '';
+  }
+
+});
 
         registerForm.addEventListener(
           'submit',
@@ -913,7 +958,16 @@
                 .getElementById('confirmPassword')
                 .value;
 
+            const role =
+  document.getElementById('accountType').value;
 
+const organization =
+  document.getElementById('organizationName').value;
+
+  if (role === 'investigator' && !organization) {
+    toast('Please select your organization.');
+    return;
+}
 
             // ==================================================
             // VALIDATION
@@ -1059,7 +1113,12 @@
                           preferredLanguage,
 
                         password:
-                          password
+                          password,
+
+                        role: role,
+
+                        organization_name:
+                        role === 'investigator' ? organization : '',
 
                       })
 

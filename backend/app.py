@@ -17,6 +17,34 @@ app = Flask(__name__)
 
 CORS(app)
 
+# Allowed investigator organizations
+ALLOWED_ORGANIZATIONS = {
+    "Police Department": [
+        "mahapolice.gov.in",
+        "gov.in",
+        "nic.in",
+    ],
+    "Cyber Crime Department": [
+        "mahapolice.gov.in",
+        "gov.in",
+        "nic.in",
+    ],
+}
+
+
+def verify_investigator(organization_name, email):
+
+    if organization_name not in ALLOWED_ORGANIZATIONS:
+        return False
+
+    email_domain = email.split("@")[-1].lower()
+
+    allowed_domains = [
+        domain.lower()
+        for domain in ALLOWED_ORGANIZATIONS[organization_name]
+    ]
+
+    return email_domain in allowed_domains
 
 # ============================================================
 # HOME
@@ -35,11 +63,11 @@ def home():
 # REGISTER
 # ============================================================
 
+
 @app.route("/api/register", methods=["POST"])
 def register():
 
     try:
-
         data = request.get_json()
 
         if not data:
@@ -48,66 +76,117 @@ def register():
                 "message": "No JSON data received"
             }), 400
 
-        # ----------------------------------------------------
         # Get registration details
-        # ----------------------------------------------------
-
         full_name = data.get("full_name", "").strip()
         email = data.get("email", "").strip().lower()
         mobile_number = data.get("mobile_number", "").strip()
         age_group = data.get("age_group", "").strip()
         profession = data.get("profession", "").strip()
         city_region = data.get("city_region", "").strip()
-        preferred_language = data.get(
-            "preferred_language", ""
-        ).strip()
+        preferred_language = data.get("preferred_language", "").strip()
         password = data.get("password", "")
 
-        # ----------------------------------------------------
+        role = data.get("role", "citizen").strip().lower()
+        organization_name = data.get("organization_name", "").strip()
+
+        # Validate role
+        if role not in ["citizen", "investigator"]:
+            return jsonify({
+                "success": False,
+                "message": "Invalid account role."
+            }), 400
+
         # Validate required fields
-        # ----------------------------------------------------
-
-        if not full_name:
+        if not all([
+            full_name, email, mobile_number,
+            age_group, profession, city_region, password
+        ]):
             return jsonify({
                 "success": False,
-                "message": "Full name is required."
+                "message": "Please fill all required fields."
             }), 400
 
-        if not email:
-            return jsonify({
-                "success": False,
-                "message": "Email is required."
-            }), 400
+        verification_status = None
 
-        if not mobile_number:
-            return jsonify({
-                "success": False,
-                "message": "Mobile number is required."
-            }), 400
+        # Investigator verification
+        if role == "investigator":
 
-        if not age_group:
-            return jsonify({
-                "success": False,
-                "message": "Age group is required."
-            }), 400
+            if not organization_name:
+                return jsonify({
+                    "success": False,
+                    "message": "Organization name is required."
+                }), 400
 
-        if not profession:
-            return jsonify({
-                "success": False,
-                "message": "Profession is required."
-            }), 400
+            if not verify_investigator(organization_name, email):
+                return jsonify({
+                    "success": False,
+                    "message": "Organization or official email is not recognized."
+                }), 403
 
-        if not city_region:
-            return jsonify({
-                "success": False,
-                "message": "City/Region is required."
-            }), 400
+            verification_status = "verified"
 
-        if not password:
+        # Database connection
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+
+        # Check existing email
+        cursor.execute(
+            "SELECT id FROM users WHERE email = %s",
+            (email,)
+        )
+
+        if cursor.fetchone():
+            cursor.close()
+            conn.close()
+
             return jsonify({
                 "success": False,
-                "message": "Password is required."
-            }), 400
+                "message": "An account with this email already exists."
+            }), 409
+
+        # Hash password
+        password_hash = generate_password_hash(password)
+
+        # Insert user
+        cursor.execute(
+            """
+            INSERT INTO users (
+                full_name, email, mobile_number,
+                age_group, profession, city_region,
+                preferred_language, password_hash,
+                role, organization_name, verification_status
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """,
+            (
+                full_name, email, mobile_number,
+                age_group, profession, city_region,
+                preferred_language, password_hash,
+                role,
+                organization_name if role == "investigator" else None,
+                verification_status
+            )
+        )
+
+        conn.commit()
+
+        cursor.close()
+        conn.close()
+
+        return jsonify({
+            "success": True,
+            "message": "Registration successful."
+        }), 201
+
+    except Exception as e:
+
+        print("Registration error:", str(e))
+
+        return jsonify({
+            "success": False,
+            "message": "Registration failed."
+        }), 500
+
 
         # ----------------------------------------------------
         # Connect to database
@@ -250,7 +329,9 @@ def login():
                 city_region,
                 preferred_language,
                 password_hash,
-                role
+                role,
+                organization_name,
+                verification_status
             FROM users
             WHERE email = %s
             """,
@@ -287,6 +368,21 @@ def login():
                 "message": "Invalid email or password."
             }), 401
 
+
+                # ----------------------------------------------------
+        # Verify investigator account
+        # ----------------------------------------------------
+
+        if user["role"] == "investigator":
+
+            if user["verification_status"] != "verified":
+
+                return jsonify({
+                    "success": False,
+                    "message": "Your investigator account is not verified."
+                }), 403
+
+            
         # ----------------------------------------------------
         # Never send password hash to frontend
         # ----------------------------------------------------
