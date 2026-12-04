@@ -1,6 +1,8 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 import uuid
+import os
+import json
 
 # 1. Authentication Imports
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -28,6 +30,34 @@ def verify_investigator(organization_name, email):
     email_domain = email.split("@")[-1].lower()
     allowed_domains = [domain.lower() for domain in ALLOWED_ORGANIZATIONS[organization_name]]
     return email_domain in allowed_domains
+
+# ============================================================
+# ML: EMPIRICAL DEMOGRAPHIC RISK ENGINE
+# ============================================================
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Navigate UP one level (..) to the root LINKAGEX folder, then into 'models'
+RISK_PROFILE_PATH = os.path.join(BASE_DIR, "..", "models", "demographic_risk_profiles.json")
+
+RISK_PROFILES = None
+
+if os.path.exists(RISK_PROFILE_PATH):
+    with open(RISK_PROFILE_PATH, 'r') as f:
+        RISK_PROFILES = json.load(f)
+    print("✅ Empirical Demographic Risk Engine loaded successfully!")
+else:
+    print(f"⚠️ CRITICAL: JSON missing! Checked path: {RISK_PROFILE_PATH}")
+
+def map_to_broad_risk(crime_name):
+    """Helper to group specific crimes into broad UI categories."""
+    financial = ['Online Financial Fraud', 'Phishing', 'Account Compromise', 'Data Theft']
+    harassment = ['Cyberbullying', 'Cyberstalking', 'Online Extortion', 'Online/Social Media Related Crime']
+    technical = ['Malware Attack', 'Ransomware']
+    
+    if crime_name in financial: return 'Financial Scam Risk'
+    if crime_name in harassment: return 'Social/Harassment Risk'
+    if crime_name in technical: return 'Technical Attack Risk'
+    return 'Other Cyber Risks'
 
 # ============================================================
 # ROUTES
@@ -193,6 +223,57 @@ def linkage():
         results = find_related_cases(incident, top_k=5)
         return jsonify({"status": "success", "match_count": len(results), "results": results})
     except Exception as e: return jsonify({"status": "error", "message": str(e)}), 500
+
+# ============================================================
+# ML: AWARENESS PROFILE ENDPOINT
+# ============================================================
+@app.route("/api/awareness-profile", methods=["POST"])
+def get_awareness_profile():
+    if not RISK_PROFILES:
+        return jsonify({"status": "error", "message": "Risk profiles not loaded on server"}), 500
+
+    try:
+        data = request.get_json(silent=True) or {}
+
+        # 1. Extract registration data
+        age = data.get('age_group', 'Unknown')
+        profession = data.get('profession', 'Unknown')
+        
+        # 2. Look up the exact demographic profile
+        lookup_key = f"{age}_{profession}"
+        profile_data = RISK_PROFILES.get(lookup_key, RISK_PROFILES.get("FALLBACK"))
+
+        # 3. Sort the crimes from highest risk to lowest
+        sorted_risks = sorted(profile_data.items(), key=lambda x: x[1], reverse=True)
+
+        # 4. Group them into Broad Categories for the UI
+        broad_risks = {
+            'Financial Scam Risk': 0.0,
+            'Social/Harassment Risk': 0.0,
+            'Technical Attack Risk': 0.0,
+            'Other Cyber Risks': 0.0
+        }
+
+        for crime, score in sorted_risks:
+            broad_category = map_to_broad_risk(crime)
+            broad_risks[broad_category] += score
+
+        # 5. Format for Frontend (removes 0% categories)
+        final_predictions = [
+            {"crime_category": category, "vulnerability_score": round(score, 2)} 
+            for category, score in sorted(broad_risks.items(), key=lambda x: x[1], reverse=True)
+            if score > 0 
+        ]
+
+        return jsonify({
+            "status": "success",
+            "profile": {"age_group": age, "profession": profession},
+            "ml_predictions": final_predictions 
+        })
+
+    except Exception as e:
+        print(f"Empirical Engine Error: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
