@@ -38,6 +38,21 @@
       line-height: 1.7;
     }
 
+    #content .cluster-filters {
+      display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 14px;
+    }
+    #content .cluster-filters label {
+      display: flex; flex-direction: column; gap: 5px; color: #8fa0b6; font-size: 11px;
+    }
+    #content .cluster-filters select,
+    #content .cluster-filters input,
+    #content .cluster-filters button {
+      min-height: 36px; max-width: 260px; padding: 6px 9px; color: #e9f1f8;
+      background: #0d1420; border: 1px solid rgba(148,197,224,.25); color-scheme: dark;
+    }
+    #content .cluster-filters button { cursor: pointer; border-color: #54d9ff; }
+    #content .cluster-filters a { color: #54d9ff; font-size: 12px; padding-bottom: 9px; }
+
     /* Overview metrics */
 
     #content .cluster-overview {
@@ -516,10 +531,25 @@
      LOAD CLUSTER DATA
   ===================================================== */
 
-  const clusters = (
-    typeof CS !== "undefined" &&
-    Array.isArray(CS.clusters)
-  ) ? CS.clusters : [];
+  const params = new URLSearchParams(location.search);
+  const method = params.get("method") === "geo" ? "geo" : "st";
+
+  async function start() {
+  let data;
+  try {
+    const response = await fetch(`http://127.0.0.1:5000/api/clusters?${params}`);
+    data = await response.json();
+    if (!response.ok || data.status !== "success") throw new Error(data.message);
+  } catch (error) {
+    c.innerHTML += '<p>Could not load clusters. Check that the Flask server is running.</p>';
+    return;
+  }
+  const clusters = data.clusters;
+
+  const pick = (name, label) => `<label>${label}
+    <select name="${name}"><option value="">All</option>${data.options[name].map(v =>
+      `<option value="${esc(v)}" ${params.get(name) === v ? "selected" : ""}>${esc(v.replaceAll("_", " "))}</option>`
+    ).join("")}</select></label>`;
 
   const totalIncidents = clusters.reduce(
     (total, cluster) => total + (Number(cluster.count) || 0),
@@ -533,6 +563,24 @@
   );
 
   c.innerHTML += `
+    <form class="cluster-filters" method="get">
+      <label>Method
+        <select name="method">
+          <option value="st">Distance and time (50 km, 7 days)</option>
+          <option value="geo" ${method === "geo" ? "selected" : ""}>Distance only (50 km)</option>
+        </select>
+      </label>
+      ${pick("crime_category", "Category")}
+      ${pick("crime_subcategory", "Subcategory")}
+      ${pick("incident_state", "State")}
+      ${pick("channel", "Channel")}
+      <label>From <input type="date" name="date_from" value="${esc(params.get("date_from") || "")}"></label>
+      <label>To <input type="date" name="date_to" value="${esc(params.get("date_to") || "")}"></label>
+      <button type="submit">Apply filters</button>
+      <a href="clusters.html">Clear</a>
+    </form>
+    <p style="margin-bottom:18px">${data.matching_cases} matching case(s) · ${data.noise} not in any cluster</p>
+
     <div class="cluster-overview">
 
       <div class="overview-item">
@@ -559,7 +607,7 @@
       <div>
         <div class="section-kicker">Intelligence / Pattern Groups</div>
         <h2>Cluster Explorer</h2>
-        <p>Review case IDs, channels, regions and date ranges separately for each cluster.</p>
+        <p>Largest clusters first. Open a cluster to see all its cases.</p>
       </div>
 
       <span class="cluster-counter">${clusters.length} CLUSTER${clusters.length === 1 ? "" : "S"}</span>
@@ -571,10 +619,9 @@
       <span class="cluster-page-note-icon">ⓘ</span>
       <div>
         <strong>Interpretation guidance</strong><br>
-        Clusters group incidents based on the structured data available to the
-        prototype. Shared channels, regions or incident patterns can support
-        further review, but cluster membership does not establish common
-        ownership, a shared attacker, or criminal attribution.
+        Clusters group incidents that are close in place (and, if selected, time).
+        Large clusters can chain together many unrelated complaints. Membership
+        does not establish a shared attacker or criminal attribution.
       </div>
     </div>
   `;
@@ -589,7 +636,7 @@
     clusterGrid.innerHTML = `
       <div class="clusters-empty">
         <h3>No incident clusters available</h3>
-        <p>The current dataset does not contain any cluster records to display.</p>
+        <p>No group of 3 or more cases matches these filters. Try widening them.</p>
       </div>
     `;
   } else {
@@ -628,7 +675,7 @@
             <div class="cluster-nodes">
               ${
                 ids.length
-                  ? ids.map(id => `
+                  ? ids.slice(0, 8).map(id => `
                       <span class="node">${esc(id)}</span>
                     `).join("")
                   : '<span class="cluster-action-label">No case IDs recorded</span>'
@@ -674,7 +721,7 @@
               class="view-cluster"
               data-cluster-index="${index}"
             >
-              View Cluster Details →
+              Show all cases →
             </button>
           </div>
 
@@ -683,28 +730,19 @@
     }).join("");
   }
 
-  /* =====================================================
-     CLUSTER DETAIL ACTION
-  ===================================================== */
-
   clusterGrid.addEventListener("click", event => {
     const button = event.target.closest(".view-cluster");
-
     if (!button) return;
-
-    const index = Number(button.dataset.clusterIndex);
-    const cluster = clusters[index];
-
-    if (!cluster) return;
-
-    const name = String(cluster.name || `Cluster ${index + 1}`);
-    const count = Number(cluster.count) || 0;
-    const ids = Array.isArray(cluster.ids) ? cluster.ids : [];
-
-    toast(
-      `${name}: ${count} incidents · ${ids.length} case IDs listed. Detailed cluster drill-down is not implemented in this prototype.`
-    );
+    const cluster = clusters[Number(button.dataset.clusterIndex)];
+    const card = button.closest(".cluster-card");
+    card.querySelector(".cluster-nodes").innerHTML = cluster.ids.map(id =>
+      `<a class="node" href="case-details.html?case=${encodeURIComponent(id)}">${esc(id)}</a>`
+    ).join("");
+    button.remove();
   });
+  }
+
+  start();
 </script>
 
 </body>

@@ -1218,3 +1218,40 @@ function logout() {
   sessionStorage.clear();
   window.location.href = "../login.html";
 }
+
+/* =========================================================
+   ML: FETCH AWARENESS PROFILE (NEW!)
+========================================================= */
+
+async function fetchAwarenessProfile() {
+  const user = getCurrentUser();
+  if (!user) {
+    throw new Error("User not authenticated.");
+  }
+
+  // Extract exactly what the Empirical Engine expects
+  const payload = {
+    age_group: user.age_group || "Unknown",
+    profession: user.profession || "Unknown",
+    city_region: user.city_region || "Unknown",
+    preferred_language: user.preferred_language || "Unknown"
+  };
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/api/awareness-profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.message || "Failed to fetch awareness profile.");
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error("Awareness API Error:", error);
+    throw error;
+  }
+}

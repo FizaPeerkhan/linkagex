@@ -43,575 +43,173 @@
     }
 
     /* Loading and error states */
-
     #content .case-state {
       display: flex;
       align-items: flex-start;
       gap: 14px;
       padding: 22px;
-      background:
-        radial-gradient(ellipse at top left, rgba(84, 217, 255, 0.065), transparent 50%),
-        var(--case-panel);
+      background: radial-gradient(ellipse at top left, rgba(84, 217, 255, 0.065), transparent 50%), var(--case-panel);
       border: 1px solid var(--case-line);
       border-radius: 14px;
       color: var(--case-dim);
     }
 
-    #content .case-state h2 {
-      margin: 0 0 7px;
-      color: var(--case-ink);
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    #content .case-state p {
-      margin: 5px 0 0;
-      color: var(--case-dim);
-      font-size: 13px;
-      line-height: 1.7;
-      overflow-wrap: anywhere;
-    }
-
+    #content .case-state h2 { margin: 0 0 7px; color: var(--case-ink); font-size: 16px; font-weight: 600; }
+    #content .case-state p { margin: 5px 0 0; color: var(--case-dim); font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
     #content .case-state-icon {
-      display: grid;
-      place-items: center;
-      flex: 0 0 38px;
-      width: 38px;
-      height: 38px;
-      border: 1px solid var(--case-line-strong);
-      border-radius: 10px;
-      color: var(--case-cyan);
-      background: rgba(84, 217, 255, 0.07);
-      font-size: 18px;
+      display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px;
+      border: 1px solid var(--case-line-strong); border-radius: 10px;
+      color: var(--case-cyan); background: rgba(84, 217, 255, 0.07); font-size: 18px;
     }
-
     #content .case-spinner {
-      flex: 0 0 18px;
-      width: 18px;
-      height: 18px;
-      margin: 3px 0 0;
-      border: 2px solid rgba(84, 217, 255, 0.17);
-      border-top-color: var(--case-cyan);
-      border-radius: 50%;
-      animation: case-spin 0.8s linear infinite;
+      flex: 0 0 18px; width: 18px; height: 18px; margin: 3px 0 0;
+      border: 2px solid rgba(84, 217, 255, 0.17); border-top-color: var(--case-cyan);
+      border-radius: 50%; animation: case-spin 0.8s linear infinite;
     }
-
-    @keyframes case-spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes case-spin { to { transform: rotate(360deg); } }
 
     /* Page header */
-
     #content .historical-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 22px;
-      padding: 5px 0 19px;
-      border-bottom: 1px solid var(--case-line);
-      min-width: 0;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 22px;
+      padding: 5px 0 19px; border-bottom: 1px solid var(--case-line); min-width: 0;
     }
-
-    #content .historical-head-main {
-      flex: 1;
-      min-width: 0;
-    }
-
+    #content .historical-head-main { flex: 1; min-width: 0; }
     #content .historical-eyebrow {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--case-cyan);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 10px;
-      font-weight: 500;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px; color: var(--case-cyan);
+      font-family: "IBM Plex Mono", monospace; font-size: 10px; font-weight: 500;
+      letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 10px;
     }
-
-    #content .historical-eyebrow::before {
-      content: "";
-      width: 18px;
-      height: 1px;
-      background: var(--case-cyan);
-      opacity: 0.8;
-    }
-
+    #content .historical-eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--case-cyan); opacity: 0.8; }
     #content .historical-head h1 {
-      margin: 0;
-      color: var(--case-ink);
-      font-size: clamp(24px, 3vw, 34px);
-      line-height: 1.2;
-      font-weight: 650;
-      letter-spacing: -0.045em;
-      overflow-wrap: anywhere;
+      margin: 0; color: var(--case-ink); font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.2; font-weight: 650; letter-spacing: -0.045em; overflow-wrap: anywhere;
     }
-
-    #content .historical-head-description {
-      max-width: 670px;
-      margin: 11px 0 0;
-      color: var(--case-dim);
-      font-size: 13px;
-      line-height: 1.8;
-    }
-
-    #content .historical-head-description strong {
-      color: #cbd8e6;
-      font-weight: 500;
-    }
-
-    #content .historical-actions {
-      display: flex;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 9px;
-      flex-shrink: 0;
-      padding-top: 18px;
-    }
-
+    #content .historical-head-description { max-width: 670px; margin: 11px 0 0; color: var(--case-dim); font-size: 13px; line-height: 1.8; }
+    #content .historical-head-description strong { color: #cbd8e6; font-weight: 500; }
+    #content .historical-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 9px; flex-shrink: 0; padding-top: 18px; }
     #content .historical-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      min-height: 38px;
-      padding: 9px 13px;
-      border: 1px solid var(--case-line-strong);
-      border-radius: 8px;
-      background: rgba(13, 20, 32, 0.84);
-      color: var(--case-ink);
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 550;
-      text-decoration: none;
-      white-space: nowrap;
-      cursor: pointer;
-      transition:
-        border-color 0.18s ease,
-        background 0.18s ease,
-        transform 0.18s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 38px; padding: 9px 13px; border: 1px solid var(--case-line-strong);
+      border-radius: 8px; background: rgba(13, 20, 32, 0.84); color: var(--case-ink);
+      font-family: inherit; font-size: 12px; font-weight: 550; text-decoration: none;
+      white-space: nowrap; cursor: pointer; transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
     }
-
-    #content .historical-btn:hover {
-      border-color: rgba(84, 217, 255, 0.55);
-      background: rgba(84, 217, 255, 0.07);
-      transform: translateY(-1px);
-    }
-
-    #content .historical-btn-primary {
-      border-color: rgba(84, 217, 255, 0.35);
-      background: rgba(84, 217, 255, 0.1);
-      color: var(--case-cyan);
-    }
-
-    #content .historical-btn-primary:hover {
-      background: rgba(84, 217, 255, 0.15);
-    }
+    #content .historical-btn:hover { border-color: rgba(84, 217, 255, 0.55); background: rgba(84, 217, 255, 0.07); transform: translateY(-1px); }
+    #content .historical-btn-primary { border-color: rgba(84, 217, 255, 0.35); background: rgba(84, 217, 255, 0.1); color: var(--case-cyan); }
+    #content .historical-btn-primary:hover { background: rgba(84, 217, 255, 0.15); }
 
     /* Source record banner */
-
     #content .record-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 13px 16px;
-      border: 1px solid rgba(185, 139, 255, 0.2);
-      border-radius: 10px;
-      background: linear-gradient(
-        105deg,
-        rgba(185, 139, 255, 0.07),
-        rgba(10, 15, 24, 0.88) 65%
-      );
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 13px 16px; border: 1px solid rgba(185, 139, 255, 0.2); border-radius: 10px;
+      background: linear-gradient(105deg, rgba(185, 139, 255, 0.07), rgba(10, 15, 24, 0.88) 65%);
     }
-
-    #content .record-banner-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-    }
-
+    #content .record-banner-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
     #content .record-banner-icon {
-      display: grid;
-      place-items: center;
-      flex: 0 0 34px;
-      width: 34px;
-      height: 34px;
-      border: 1px solid rgba(185, 139, 255, 0.22);
-      border-radius: 9px;
-      background: rgba(185, 139, 255, 0.08);
-      color: var(--case-violet);
-      font-size: 15px;
+      display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px;
+      border: 1px solid rgba(185, 139, 255, 0.22); border-radius: 9px;
+      background: rgba(185, 139, 255, 0.08); color: var(--case-violet); font-size: 15px;
     }
-
-    #content .record-banner-title {
-      margin: 0;
-      color: var(--case-ink);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    #content .record-banner-subtitle {
-      margin: 4px 0 0;
-      color: var(--case-dim);
-      font-size: 11px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
+    #content .record-banner-title { margin: 0; color: var(--case-ink); font-size: 12px; font-weight: 600; }
+    #content .record-banner-subtitle { margin: 4px 0 0; color: var(--case-dim); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
     #content .record-source {
-      padding: 5px 8px;
-      border: 1px solid var(--case-line);
-      border-radius: 5px;
-      color: var(--case-dim);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 10px;
-      overflow-wrap: anywhere;
+      padding: 5px 8px; border: 1px solid var(--case-line); border-radius: 5px;
+      color: var(--case-dim); font-family: "IBM Plex Mono", monospace; font-size: 10px; overflow-wrap: anywhere;
     }
 
     /* General panels */
-
     #content .historical-panel {
-      min-width: 0;
-      overflow: hidden;
-      border: 1px solid var(--case-line);
-      border-radius: 13px;
-      background:
-        radial-gradient(ellipse at top left, rgba(84, 217, 255, 0.025), transparent 48%),
-        var(--case-panel);
+      min-width: 0; overflow: hidden; border: 1px solid var(--case-line); border-radius: 13px;
+      background: radial-gradient(ellipse at top left, rgba(84, 217, 255, 0.025), transparent 48%), var(--case-panel);
     }
-
     #content .historical-panel-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 15px;
-      padding: 17px 19px;
-      border-bottom: 1px solid var(--case-line);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 15px;
+      padding: 17px 19px; border-bottom: 1px solid var(--case-line);
     }
-
-    #content .historical-section-title {
-      display: flex;
-      align-items: flex-start;
-      gap: 11px;
-      min-width: 0;
-    }
-
+    #content .historical-section-title { display: flex; align-items: flex-start; gap: 11px; min-width: 0; }
     #content .historical-section-icon {
-      display: grid;
-      place-items: center;
-      flex: 0 0 32px;
-      width: 32px;
-      height: 32px;
-      border: 1px solid var(--case-line);
-      border-radius: 8px;
-      background: var(--case-panel-2);
-      color: var(--case-cyan);
-      font-size: 15px;
+      display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px;
+      border: 1px solid var(--case-line); border-radius: 8px; background: var(--case-panel-2); color: var(--case-cyan); font-size: 15px;
     }
-
-    #content .historical-section-title h2 {
-      margin: 1px 0 5px;
-      color: var(--case-ink);
-      font-size: 14px;
-      line-height: 1.4;
-      font-weight: 600;
-    }
-
-    #content .historical-section-title p {
-      margin: 0;
-      color: var(--case-dim);
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
+    #content .historical-section-title h2 { margin: 1px 0 5px; color: var(--case-ink); font-size: 14px; line-height: 1.4; font-weight: 600; }
+    #content .historical-section-title p { margin: 0; color: var(--case-dim); font-size: 11px; line-height: 1.6; }
     #content .section-count {
-      flex: 0 0 auto;
-      padding: 5px 8px;
-      border: 1px solid var(--case-line);
-      border-radius: 6px;
-      color: var(--case-dim);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 10px;
-      white-space: nowrap;
+      flex: 0 0 auto; padding: 5px 8px; border: 1px solid var(--case-line); border-radius: 6px;
+      color: var(--case-dim); font-family: "IBM Plex Mono", monospace; font-size: 10px; white-space: nowrap;
     }
-
-    #content .historical-panel-body {
-      padding: 18px;
-      min-width: 0;
-    }
+    #content .historical-panel-body { padding: 18px; min-width: 0; }
 
     /* Structured detail grid */
-
-    #content .case-detail-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      min-width: 0;
-    }
-
+    #content .case-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; min-width: 0; }
     #content .detail-item {
-      position: relative;
-      min-width: 0;
-      padding: 13px 14px;
-      border: 1px solid rgba(148, 197, 224, 0.1);
-      border-radius: 8px;
-      background: rgba(13, 20, 32, 0.78);
-      transition:
-        border-color 0.18s ease,
-        background 0.18s ease;
+      position: relative; min-width: 0; padding: 13px 14px; border: 1px solid rgba(148, 197, 224, 0.1);
+      border-radius: 8px; background: rgba(13, 20, 32, 0.78); transition: border-color 0.18s ease, background 0.18s ease;
     }
-
-    #content .detail-item:hover {
-      border-color: var(--case-line-strong);
-      background: rgba(15, 24, 38, 0.9);
-    }
-
+    #content .detail-item:hover { border-color: var(--case-line-strong); background: rgba(15, 24, 38, 0.9); }
     #content .detail-label {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      margin-bottom: 8px;
-      color: var(--case-faint);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 9px;
-      font-weight: 500;
-      line-height: 1.5;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      overflow-wrap: anywhere;
+      display: flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--case-faint);
+      font-family: "IBM Plex Mono", monospace; font-size: 9px; font-weight: 500; line-height: 1.5;
+      letter-spacing: 0.07em; text-transform: uppercase; overflow-wrap: anywhere;
     }
-
-    #content .detail-label::before {
-      content: "";
-      flex: 0 0 4px;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--case-cyan);
-      opacity: 0.75;
-    }
-
-    #content .detail-value {
-      color: #dbe6f1;
-      font-size: 12px;
-      line-height: 1.65;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    #content .detail-value.is-missing {
-      color: #5f6d81;
-      font-style: italic;
-      font-size: 11px;
-    }
-
-    #content .detail-value.is-amount {
-      color: var(--case-amber);
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    #content .detail-value.is-id {
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 11px;
-    }
+    #content .detail-label::before { content: ""; flex: 0 0 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--case-cyan); opacity: 0.75; }
+    #content .detail-value { color: #dbe6f1; font-size: 12px; line-height: 1.65; overflow-wrap: anywhere; word-break: break-word; }
+    #content .detail-value.is-missing { color: #5f6d81; font-style: italic; font-size: 11px; }
+    #content .detail-value.is-amount { color: var(--case-amber); font-family: "IBM Plex Mono", monospace; font-size: 13px; font-weight: 500; }
+    #content .detail-value.is-id { font-family: "IBM Plex Mono", monospace; font-size: 11px; }
 
     /* Original complaint */
-
     #content .complaint-panel {
       border-color: rgba(255, 180, 84, 0.18);
-      background:
-        radial-gradient(ellipse at top left, rgba(255, 180, 84, 0.035), transparent 50%),
-        var(--case-panel);
+      background: radial-gradient(ellipse at top left, rgba(255, 180, 84, 0.035), transparent 50%), var(--case-panel);
     }
-
-    #content .complaint-panel .historical-section-icon {
-      border-color: rgba(255, 180, 84, 0.2);
-      color: var(--case-amber);
-      background: rgba(255, 180, 84, 0.05);
-    }
-
-    #content .complaint-content {
-      padding: 19px 21px;
-      color: #c8d5e4;
-      font-size: 13px;
-      line-height: 1.9;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    #content .complaint-content.is-empty {
-      color: var(--case-faint);
-      font-style: italic;
-    }
+    #content .complaint-panel .historical-section-icon { border-color: rgba(255, 180, 84, 0.2); color: var(--case-amber); background: rgba(255, 180, 84, 0.05); }
+    #content .complaint-content { padding: 19px 21px; color: #c8d5e4; font-size: 13px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+    #content .complaint-content.is-empty { color: var(--case-faint); font-style: italic; }
 
     /* Repository annotation notice */
-
     #content .annotation-notice {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      margin-top: 14px;
-      padding: 12px 13px;
-      border: 1px solid rgba(255, 180, 84, 0.15);
-      border-radius: 8px;
-      background: rgba(255, 180, 84, 0.035);
-      color: var(--case-dim);
-      font-size: 11px;
-      line-height: 1.75;
+      display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; padding: 12px 13px;
+      border: 1px solid rgba(255, 180, 84, 0.15); border-radius: 8px; background: rgba(255, 180, 84, 0.035);
+      color: var(--case-dim); font-size: 11px; line-height: 1.75;
     }
-
-    #content .annotation-notice-icon {
-      flex-shrink: 0;
-      color: var(--case-amber);
-      font-size: 14px;
-    }
+    #content .annotation-notice-icon { flex-shrink: 0; color: var(--case-amber); font-size: 14px; }
 
     /* Interpretation guardrail */
-
-    #content .interpretation-note {
-      padding: 15px 17px;
-      border: 1px solid rgba(84, 217, 255, 0.17);
-      border-radius: 10px;
-      background: rgba(84, 217, 255, 0.035);
-    }
-
-    #content .interpretation-note-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0 0 6px;
-      color: var(--case-cyan);
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    #content .interpretation-note p {
-      margin: 0;
-      color: var(--case-dim);
-      font-size: 11px;
-      line-height: 1.8;
-    }
-
-    #content .interpretation-note strong {
-      color: #dbe6f1;
-      font-weight: 500;
-    }
-
-    /* Error actions */
-
-    #content .error-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-top: 14px;
-    }
+    #content .interpretation-note { padding: 15px 17px; border: 1px solid rgba(84, 217, 255, 0.17); border-radius: 10px; background: rgba(84, 217, 255, 0.035); }
+    #content .interpretation-note-title { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; color: var(--case-cyan); font-size: 12px; font-weight: 600; }
+    #content .interpretation-note p { margin: 0; color: var(--case-dim); font-size: 11px; line-height: 1.8; }
+    #content .interpretation-note strong { color: #dbe6f1; font-weight: 500; }
+    #content .error-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
 
     /* Responsive */
-
     @media (max-width: 1050px) {
-      #content .historical-head {
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      #content .historical-actions {
-        justify-content: flex-start;
-        padding-top: 3px;
-      }
-
-      #content .case-detail-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      #content .historical-head { flex-direction: column; gap: 10px; }
+      #content .historical-actions { justify-content: flex-start; padding-top: 3px; }
+      #content .case-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-
     @media (max-width: 600px) {
-      #content .case-page {
-        gap: 13px;
-      }
-
-      #content .historical-head {
-        padding-bottom: 15px;
-      }
-
-      #content .historical-head h1 {
-        font-size: 25px;
-      }
-
-      #content .historical-head-description {
-        font-size: 12px;
-      }
-
-      #content .historical-actions {
-        width: 100%;
-      }
-
-      #content .historical-btn {
-        flex: 1 1 auto;
-      }
-
-      #content .record-banner {
-        align-items: flex-start;
-      }
-
-      #content .record-source {
-        max-width: 100%;
-      }
-
-      #content .historical-panel-header {
-        padding: 14px;
-      }
-
-      #content .historical-panel-body {
-        padding: 12px;
-      }
-
-      #content .case-detail-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      #content .detail-item {
-        padding: 11px;
-      }
-
-      #content .detail-label {
-        font-size: 8px;
-      }
-
-      #content .detail-value {
-        font-size: 11px;
-      }
-
-      #content .complaint-content {
-        padding: 15px;
-        font-size: 12px;
-      }
-
-      #content .section-count {
-        font-size: 9px;
-      }
+      #content .case-page { gap: 13px; }
+      #content .historical-head { padding-bottom: 15px; }
+      #content .historical-head h1 { font-size: 25px; }
+      #content .historical-head-description { font-size: 12px; }
+      #content .historical-actions { width: 100%; }
+      #content .historical-btn { flex: 1 1 auto; }
+      #content .record-banner { align-items: flex-start; }
+      #content .record-source { max-width: 100%; }
+      #content .historical-panel-header { padding: 14px; }
+      #content .historical-panel-body { padding: 12px; }
+      #content .case-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      #content .detail-item { padding: 11px; }
+      #content .detail-label { font-size: 8px; }
+      #content .detail-value { font-size: 11px; }
+      #content .complaint-content { padding: 15px; font-size: 12px; }
+      #content .section-count { font-size: 9px; }
     }
-
     @media (max-width: 380px) {
-      #content .case-detail-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
+      #content .case-detail-grid { grid-template-columns: minmax(0, 1fr); }
     }
-
     @media (prefers-reduced-motion: reduce) {
-      #content *,
-      #content *::before,
-      #content *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
+      #content *, #content *::before, #content *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
@@ -646,15 +244,13 @@
     ----------------------------------------- */
 
     function value(v) {
-      if (
-        v === null ||
-        v === undefined ||
-        String(v).trim() === "" ||
-        String(v).toLowerCase().trim() === "nan"
-      ) {
+      if (v === null || v === undefined || String(v).trim() === "" || String(v).toLowerCase().trim() === "nan") {
         return "Not recorded";
       }
-
+      // If it's an array, join it cleanly (matches citizen side display)
+      if (Array.isArray(v)) {
+        return v.filter(Boolean).join(", ") || "Not recorded";
+      }
       return String(v);
     }
 
@@ -663,23 +259,12 @@
     }
 
     function item(label, v, options = {}) {
-      const displayValue = options.displayValue !== undefined
-        ? options.displayValue
-        : value(v);
-
+      const displayValue = options.displayValue !== undefined ? options.displayValue : value(v);
       const classes = ["detail-value"];
 
-      if (isMissing(displayValue)) {
-        classes.push("is-missing");
-      }
-
-      if (options.amount && !isMissing(displayValue)) {
-        classes.push("is-amount");
-      }
-
-      if (options.identifier && !isMissing(displayValue)) {
-        classes.push("is-id");
-      }
+      if (isMissing(displayValue)) classes.push("is-missing");
+      if (options.amount && !isMissing(displayValue)) classes.push("is-amount");
+      if (options.identifier && !isMissing(displayValue)) classes.push("is-id");
 
       return `
         <div class="detail-item">
@@ -699,11 +284,73 @@
               <p>${esc(description)}</p>
             </div>
           </div>
-          ${count !== undefined
-            ? `<span class="section-count">${esc(String(count).padStart(2, "0"))} FIELDS</span>`
-            : ""}
+          ${count !== undefined ? `<span class="section-count">${esc(String(count).padStart(2, "0"))} FIELDS</span>` : ""}
         </div>
       `;
+    }
+
+    /* 
+     * SMART NORMALIZER: 
+     * Maps backend/CSV keys to the EXACT citizen-side NLP extraction schema.
+     */
+    function normalizeCaseData(d) {
+      const root = d || {};
+      const inc = (root.incident && typeof root.incident === 'object') ? root.incident : {};
+      
+      const get = (...keys) => {
+        for (const key of keys) {
+          const val = root[key] !== undefined ? root[key] : inc[key];
+          if (val !== null && val !== undefined && String(val).trim() !== "" && String(val).toLowerCase() !== "nan") {
+            return val;
+          }
+        }
+        return null;
+      };
+
+      return {
+        // Core Incident Summary (Matches Citizen Side Exactly)
+        crime_category: get("crime_category"),
+        crime_subcategory: get("crime_subcategory", "crime_type"),
+        incident_date: get("incident_date"),
+        modus_operandi: get("modus_operandi"),
+        deception: get("deception", "deception_method"),
+        victim_action: get("victim_action"),
+        attacker_action: get("attacker_action"),
+        outcome: get("outcome"),
+        channels: get("channels", "channel", "communication_channel"),
+        payment_method: get("payment_method"),
+        amounts: get("amounts", "amount_lost", "amount"),
+        organizations: get("organizations", "organization"),
+        locations: get("locations", "location", "region"),
+        
+        // Identifiers & Entities (Pluralized to match NLP array outputs)
+        phones: get("phones", "phone"),
+        emails: get("emails", "email"),
+        upi_ids: get("upi_ids", "upi", "upi_id"),
+        urls: get("urls", "url"),
+        domains: get("domains", "domain"),
+        bank_accounts: get("bank_accounts", "bank_account"),
+        ifsc_codes: get("ifsc_codes", "ifsc_code"),
+        crypto_wallets: get("crypto_wallets", "crypto_wallet"),
+        ip_addresses: get("ip_addresses", "ip_address"),
+        social_accounts: get("social_accounts", "social_account"),
+        transaction_ids: get("transaction_ids", "transaction_id"),
+        person_references: get("person_references", "person_reference"),
+        
+        // Metadata
+        case_id: get("case_id", "id"),
+        complaint_text: get("complaint_text", "description", "text"),
+        source_type: get("source_type"),
+        language: get("language"),
+        
+        // Annotations
+        incident_cluster_id: get("incident_cluster_id"),
+        campaign_id: get("campaign_id"),
+        attacker_entity_id: get("attacker_entity_id"),
+        evidence_types: get("evidence_types"),
+        annotation_source: get("annotation_source"),
+        annotation_confidence: get("annotation_confidence")
+      };
     }
 
     /* -----------------------------------------
@@ -715,75 +362,69 @@
         throw new Error("The API returned an empty or invalid case record.");
       }
 
+      const data = normalizeCaseData(d);
       const loading = document.getElementById("case-loading");
       const caseContent = document.getElementById("case-content");
 
-      if (loading) {
-        loading.style.display = "none";
+      if (loading) loading.style.display = "none";
+
+      const displayCaseId = value(data.case_id || caseId);
+
+      // Format Amounts (handle arrays or single numbers)
+      let amountDisplay = "Not recorded";
+      const rawAmounts = data.amounts;
+      if (rawAmounts) {
+        const amountsArray = Array.isArray(rawAmounts) ? rawAmounts : [rawAmounts];
+        const validAmounts = amountsArray.filter(a => a !== null && a !== undefined && String(a).trim() !== "");
+        if (validAmounts.length > 0) {
+          amountDisplay = validAmounts.map(a => {
+            const num = Number(String(a).replace(/[^0-9.-]+/g, ""));
+            return Number.isFinite(num) ? `₹${num.toLocaleString("en-IN")}` : String(a);
+          }).join(", ");
+        }
       }
 
-      const displayCaseId = value(d.case_id || caseId);
-
-      let amount = "Not recorded";
-
-      if (
-        d.amount_lost !== null &&
-        d.amount_lost !== undefined &&
-        String(d.amount_lost).trim() !== "" &&
-        Number.isFinite(Number(d.amount_lost))
-      ) {
-        amount = `${value(d.currency || "INR")} ${Number(d.amount_lost).toLocaleString("en-IN", {
-          maximumFractionDigits: 2
-        })}`;
-      }
-
-      const identifiers = [
-        ["Phone", d.phone],
-        ["Email", d.email],
-        ["UPI ID", d.upi],
-        ["URL", d.url],
-        ["Domain", d.domain],
-        ["Transaction ID", d.transaction_id],
-        ["Bank account", d.bank_account],
-        ["IFSC code", d.ifsc_code],
-        ["Crypto wallet", d.crypto_wallet],
-        ["IP address", d.ip_address],
-        ["Social account", d.social_account],
-        ["Organization", d.organization],
-        ["Person reference", d.person_reference]
-      ];
-
+      // 1. INCIDENT SUMMARY (Matches Citizen Side INCIDENT_FIELD_DEFINITIONS exactly)
       const signals = [
-        ["Crime category", d.crime_category],
-        ["Crime subcategory", d.crime_subcategory],
-        ["Attack variant", d.attack_variant],
-        ["Attack pattern", d.attack_pattern],
-        ["Incident date", d.incident_date],
-        ["Incident time", d.incident_time],
-        ["Complaint date", d.complaint_date],
-        ["Location", d.location],
-        ["Jurisdiction", d.jurisdiction],
-        ["Communication channel", d.channel],
-        ["Platform / service", d.platform_or_service],
-        ["Payment method", d.payment_method],
-        ["Amount lost", amount],
-        ["Loss occurred", d.loss_occurred],
-        ["Victim action", d.victim_action],
-        ["Attacker action", d.attacker_action],
-        ["Deception method", d.deception_method],
-        ["Outcome", d.outcome],
-        ["Event type", d.event_type],
-        ["Language", d.language],
-        ["Source type", d.source_type]
+        ["Crime Category", data.crime_category],
+        ["Crime Type", data.crime_subcategory],
+        ["Incident Date", data.incident_date],
+        ["Modus Operandi", data.modus_operandi],
+        ["Deception Method", data.deception],
+        ["Victim Action", data.victim_action],
+        ["Attacker Action", data.attacker_action],
+        ["Outcome", data.outcome],
+        ["Channel", data.channels],
+        ["Payment Method", data.payment_method],
+        ["Amount", amountDisplay],
+        ["Organizations", data.organizations],
+        ["Location", data.locations]
       ];
 
+      // 2. IDENTIFIERS AND ENTITIES (Matches NLP extracted arrays)
+      const identifiers = [
+        ["Phone(s)", data.phones],
+        ["Email(s)", data.emails],
+        ["UPI ID(s)", data.upi_ids],
+        ["URL(s)", data.urls],
+        ["Domain(s)", data.domains],
+        ["Bank Account(s)", data.bank_accounts],
+        ["IFSC Code(s)", data.ifsc_codes],
+        ["Crypto Wallet(s)", data.crypto_wallets],
+        ["IP Address(es)", data.ip_addresses],
+        ["Social Account(s)", data.social_accounts],
+        ["Transaction ID(s)", data.transaction_ids],
+        ["Person Reference(s)", data.person_references]
+      ];
+
+      // 3. REPOSITORY ANNOTATIONS
       const annotations = [
-        ["Incident cluster ID", d.incident_cluster_id],
-        ["Campaign ID", d.campaign_id],
-        ["Attacker entity ID", d.attacker_entity_id],
-        ["Evidence types", d.evidence_types],
-        ["Annotation source", d.annotation_source],
-        ["Annotation confidence", d.annotation_confidence]
+        ["Incident Cluster ID", data.incident_cluster_id],
+        ["Campaign ID", data.campaign_id],
+        ["Attacker Entity ID", data.attacker_entity_id],
+        ["Evidence Types", data.evidence_types],
+        ["Annotation Source", data.annotation_source],
+        ["Annotation Confidence", data.annotation_confidence]
       ];
 
       caseContent.innerHTML = `
@@ -799,17 +440,11 @@
           </div>
 
           <div class="historical-actions">
-            <a class="historical-btn"
-               href="related-cases.html"
-               aria-label="Return to related cases">
-              <span aria-hidden="true">←</span>
-              Related Cases
+            <a class="historical-btn" href="cases.html" aria-label="Return to case repository">
+              <span aria-hidden="true">←</span> Case Repository
             </a>
-
-            <a class="historical-btn historical-btn-primary"
-               href="linkage.html">
-              <span aria-hidden="true">⌕</span>
-              New Linkage Search
+            <a class="historical-btn historical-btn-primary" href="linkage.html">
+              <span aria-hidden="true">⌕</span> New Linkage Search
             </a>
           </div>
         </div>
@@ -819,129 +454,63 @@
             <div class="record-banner-icon" aria-hidden="true">◈</div>
             <div>
               <p class="record-banner-title">Historical repository record</p>
-              <p class="record-banner-subtitle">
-                Source: LINKAGEX_MASTER_CASES_V2.csv
-              </p>
+              <p class="record-banner-subtitle">Source: LINKAGEX_MASTER_CASES_V2.csv</p>
             </div>
           </div>
-
           <span class="record-source">ID: ${esc(displayCaseId)}</span>
         </div>
 
         <!-- Incident summary -->
-
         <section class="historical-panel" aria-labelledby="incident-summary-title">
-          ${sectionHeader(
-            "◫",
-            "Incident Summary",
-            "Structured attributes extracted or recorded for this incident.",
-            signals.length
-          )}
-
+          ${sectionHeader("◫", "Incident Summary", "Structured attributes extracted or recorded for this incident.", signals.length)}
           <div class="historical-panel-body">
             <div class="case-detail-grid">
-              ${signals.map(([label, val]) =>
-                item(
-                  label,
-                  val,
-                  {
-                    amount: label === "Amount lost",
-                    identifier: [
-                      "Incident date",
-                      "Complaint date",
-                      "Incident time"
-                    ].includes(label)
-                  }
-                )
-              ).join("")}
+              ${signals.map(([label, val]) => item(label, val, { amount: label === "Amount" })).join("")}
             </div>
           </div>
         </section>
 
         <!-- Original complaint -->
-
         <section class="historical-panel complaint-panel" aria-labelledby="complaint-title">
-          ${sectionHeader(
-            "≡",
-            "Original Complaint",
-            "Complaint text preserved from the historical case record."
-          )}
-
-          <div
-            id="complaint-text"
-            class="complaint-content ${isMissing(d.complaint_text) ? "is-empty" : ""}"
-          >${esc(value(d.complaint_text))}</div>
+          ${sectionHeader("≡", "Original Complaint", "Complaint text preserved from the historical case record.")}
+          <div id="complaint-text" class="complaint-content ${isMissing(data.complaint_text) ? "is-empty" : ""}">
+            ${esc(value(data.complaint_text))}
+          </div>
         </section>
 
         <!-- Identifiers and entities -->
-
         <section class="historical-panel" aria-labelledby="identifiers-title">
-          ${sectionHeader(
-            "⌘",
-            "Identifiers and Entities",
-            "Recorded identifiers that may support evidence-based comparison.",
-            identifiers.length
-          )}
-
+          ${sectionHeader("⌘", "Identifiers and Entities", "Recorded identifiers that may support evidence-based comparison.", identifiers.length)}
           <div class="historical-panel-body">
             <div class="case-detail-grid">
-              ${identifiers.map(([label, val]) =>
-                item(label, val, {
-                  identifier: true
-                })
-              ).join("")}
+              ${identifiers.map(([label, val]) => item(label, val, { identifier: true })).join("")}
             </div>
           </div>
         </section>
 
         <!-- Repository annotations -->
-
         <section class="historical-panel" aria-labelledby="annotations-title">
-          ${sectionHeader(
-            "⌁",
-            "Repository Annotations",
-            "Existing cluster, campaign, entity, and evidence metadata.",
-            annotations.length
-          )}
-
+          ${sectionHeader("⌁", "Repository Annotations", "Existing cluster, campaign, entity, and evidence metadata.", annotations.length)}
           <div class="historical-panel-body">
             <div class="case-detail-grid">
-              ${annotations.map(([label, val]) =>
-                item(label, val, {
-                  identifier: [
-                    "Incident cluster ID",
-                    "Campaign ID",
-                    "Attacker entity ID"
-                  ].includes(label)
-                })
-              ).join("")}
+              ${annotations.map(([label, val]) => item(label, val, { identifier: ["Incident Cluster ID", "Campaign ID", "Attacker Entity ID"].includes(label) })).join("")}
             </div>
-
             <div class="annotation-notice">
               <span class="annotation-notice-icon" aria-hidden="true">⚠</span>
               <span>
-                Repository annotations describe the historical record.
-                They do not automatically establish that a newly submitted complaint
-                belongs to the same incident cluster, campaign, or attacker entity.
-                Validate associations against supporting evidence.
+                Repository annotations describe the historical record. They do not automatically establish that a newly submitted complaint belongs to the same incident cluster, campaign, or attacker entity. Validate associations against supporting evidence.
               </span>
             </div>
           </div>
         </section>
 
         <!-- Investigation guardrail -->
-
         <div class="interpretation-note">
           <div class="interpretation-note-title">
-            <span aria-hidden="true">ⓘ</span>
-            Investigative interpretation
+            <span aria-hidden="true">ⓘ</span> Investigative interpretation
           </div>
           <p>
-            This page presents historical source data and repository annotations.
-            Similarity scores or shared attributes should be treated as
-            <strong>leads for further review</strong>, not conclusive findings.
-            Check the original evidence, consider alternative explanations,
-            and document the basis for any linkage decision.
+            This page presents historical source data and repository annotations. Similarity scores or shared attributes should be treated as <strong>leads for further review</strong>, not conclusive findings. Check the original evidence, consider alternative explanations, and document the basis for any linkage decision.
           </p>
         </div>
       `;
@@ -954,63 +523,37 @@
     function showError(title, message, includeCaseId = true) {
       const loading = document.getElementById("case-loading");
       const caseContent = document.getElementById("case-content");
-
-      if (caseContent) {
-        caseContent.innerHTML = "";
-      }
-
-      if (!loading) {
-        return;
-      }
+      if (caseContent) caseContent.innerHTML = "";
+      if (!loading) return;
 
       loading.style.display = "flex";
       loading.setAttribute("role", "alert");
-
       loading.innerHTML = `
         <div class="case-state-icon" aria-hidden="true">!</div>
-
         <div style="min-width:0;flex:1">
           <h2>${esc(title)}</h2>
-          ${includeCaseId && caseId
-            ? `<p>Case reference: <strong>${esc(caseId)}</strong></p>`
-            : ""}
+          ${includeCaseId && caseId ? `<p>Case reference: <strong>${esc(caseId)}</strong></p>` : ""}
           <p>${esc(message)}</p>
-
           <div class="error-actions">
-            <button type="button" class="historical-btn historical-btn-primary" id="retry-load">
-              ↻ Retry
-            </button>
-
-            <a href="related-cases.html" class="historical-btn">
-              ← Related Cases
-            </a>
+            <button type="button" class="historical-btn historical-btn-primary" id="retry-load">↻ Retry</button>
+            <a href="cases.html" class="historical-btn">← Case Repository</a>
           </div>
         </div>
       `;
-
       const retryButton = document.getElementById("retry-load");
-
-      if (retryButton) {
-        retryButton.addEventListener("click", loadCase);
-      }
+      if (retryButton) retryButton.addEventListener("click", loadCase);
     }
 
     async function loadCase() {
       if (!caseId) {
-        showError(
-          "No case selected",
-          "No case ID was provided in the page URL. Return to Related Cases and select a historical record.",
-          false
-        );
+        showError("No case selected", "No case ID was provided in the page URL. Return to Case Repository and select a historical record.", false);
         return;
       }
 
       const loading = document.getElementById("case-loading");
-
       if (loading) {
         loading.style.display = "flex";
         loading.setAttribute("role", "status");
-
         loading.innerHTML = `
           <div class="case-spinner" aria-hidden="true"></div>
           <div>
@@ -1021,30 +564,20 @@
       }
 
       try {
-        const response = await fetch(
-          `${API_BASE}/api/cases/${encodeURIComponent(caseId)}`,
-          {
-            method: "GET",
-            headers: {
-              "Accept": "application/json"
-            }
-          }
-        );
+        const response = await fetch(`${API_BASE}/api/cases/${encodeURIComponent(caseId)}`, {
+          method: "GET",
+          headers: { "Accept": "application/json" }
+        });
 
         let data;
-
         try {
           data = await response.json();
         } catch {
-          throw new Error(
-            "The backend returned an invalid response. Check that the Flask API is running and returning JSON."
-          );
+          throw new Error("The backend returned an invalid response. Check that the Flask API is running and returning JSON.");
         }
 
         if (!response.ok || data.status !== "success") {
-          throw new Error(
-            data.message || `Case request failed with HTTP ${response.status}.`
-          );
+          throw new Error(data.message || `Case request failed with HTTP ${response.status}.`);
         }
 
         if (!data.case) {
@@ -1055,15 +588,10 @@
 
       } catch (error) {
         console.error("LinkageX historical case loading error:", error);
-
         const message = error instanceof TypeError
-          ? "The API could not be reached. Start the Flask backend and verify that it is listening at http://127.0.0.1:5000. If the browser reports a CORS error, configure the backend to allow requests from the frontend origin."
+          ? "The API could not be reached. Start the Flask backend and verify that it is listening at http://127.0.0.1:5000."
           : (error.message || "An unexpected error occurred while loading the case.");
-
-        showError(
-          "Could not load historical case",
-          message
-        );
+        showError("Could not load historical case", message);
       }
     }
 

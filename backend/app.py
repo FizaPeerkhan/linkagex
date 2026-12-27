@@ -3,7 +3,10 @@ from flask_cors import CORS
 import uuid
 import os
 import json
-
+#clusters
+from services.cluster_service import get_clusters
+#dashboard
+from services.dashboard_service import get_dashboard
 # 1. Authentication Imports
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -274,6 +277,16 @@ def get_awareness_profile():
     except Exception as e:
         print(f"Empirical Engine Error: {e}")
         return jsonify({"status": "error", "message": str(e)}), 500
+#clusters
+@app.route("/api/clusters", methods=["GET"])
+def clusters():
+    method = "geo" if request.args.get("method") == "geo" else "st"
+    return jsonify({"status": "success", **get_clusters(method, request.args)})
+
+#dashboard
+@app.route("/api/dashboard", methods=["GET"])
+def dashboard():
+    return jsonify({"status": "success", **get_dashboard()})
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)

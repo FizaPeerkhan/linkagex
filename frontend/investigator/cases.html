@@ -27,6 +27,7 @@
       border-radius: 14px;
       background: linear-gradient(145deg, #0d1420, #080d16);
       box-shadow: 0 16px 45px rgba(0,0,0,.16);
+      position: relative;
     }
 
     #content .case-repository-card::before,
@@ -304,7 +305,7 @@
       background: rgba(94,230,155,.08);
     }
 
-    /* Empty state */
+    /* Empty / Loading state */
 
     #content .empty-state {
       padding: 48px 20px;
@@ -330,6 +331,20 @@
 
     #content .empty-state button {
       margin-top: 18px;
+    }
+
+    #content .loading-spinner {
+      width: 32px;
+      height: 32px;
+      border: 2px solid rgba(148,197,224,.2);
+      border-top-color: #54d9ff;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     /* Responsive layout */
@@ -499,7 +514,7 @@
         </div>
 
         <div class="filter-meta">
-          <span id="resultCount">Loading cases...</span>
+          <span id="resultCount">Loading cases from database...</span>
           <span>CASE REPOSITORY / <strong>INVESTIGATOR VIEW</strong></span>
         </div>
 
@@ -516,7 +531,17 @@
                 <th>Channel</th>
               </tr>
             </thead>
-            <tbody id="rows"></tbody>
+            <tbody id="rows">
+              <tr>
+                <td colspan="7">
+                  <div class="empty-state">
+                    <div class="loading-spinner"></div>
+                    <h3>Fetching cases from database...</h3>
+                    <p>Connecting to LinkageX backend.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
 
@@ -531,6 +556,11 @@
     const regionSelect = document.getElementById("region");
     const rows = document.getElementById("rows");
     const resultCount = document.getElementById("resultCount");
+
+    /*
+     * Live cases array — populated from the backend API.
+     */
+    let liveCases = [];
 
     /*
      * Apply the filter represented by the URL.
@@ -557,25 +587,26 @@
         "fraudulent transfer",
         "online shopping fraud",
         "payment fraud",
-        "bank fraud"
+        "bank fraud",
+        "online financial fraud"
       ];
 
       const socialTypes = [
         "phishing",
         "fake job offer",
         "impersonation",
-        "social engineering"
+        "social engineering",
+        "cyberbullying",
+        "cyberstalking",
+        "online extortion",
+        "online/social media related crime"
       ];
 
-      if (
-        financialTypes.some(item => type.includes(item))
-      ) {
+      if (financialTypes.some(item => type.includes(item))) {
         return "Financial Fraud";
       }
 
-      if (
-        socialTypes.some(item => type.includes(item))
-      ) {
+      if (socialTypes.some(item => type.includes(item))) {
         return "Social Engineering";
       }
 
@@ -589,10 +620,7 @@
       if (value.includes("flagged")) return "is-flagged";
       if (value.includes("resolved")) return "is-resolved";
       if (value.includes("review")) return "is-review";
-      if (
-        value.includes("linked") ||
-        value.includes("correlated")
-      ) {
+      if (value.includes("linked") || value.includes("correlated")) {
         return "is-linked";
       }
       if (value.includes("new") || value.includes("pending")) {
@@ -612,6 +640,55 @@
       `;
     }
 
+    /*
+     * Normalize a backend case object into a flat array row
+     * that matches the table's column order:
+     * [id, crimeType, date, status, links, region, channel]
+     */
+    /*
+     * Normalize a backend case object into a flat array row.
+     * This version checks multiple possible key names to ensure 
+     * it finds the data regardless of how the DB returns it.
+     */
+    function normalizeCase(c) {
+      // Check if data is nested inside an 'incident' object, or flat
+      const data = (c.incident && typeof c.incident === 'object') ? c.incident : c;
+
+      // 1. Extract Channels
+      let channels = "Not recorded";
+      if (Array.isArray(data.channels)) channels = data.channels.join(", ");
+      else if (data.channel) channels = data.channel;
+      else if (data.communication_channel) channels = data.communication_channel;
+
+      // 2. Extract Locations/Regions
+      let locations = "Not recorded";
+      if (Array.isArray(data.locations)) locations = data.locations.join(", ");
+      else if (data.location) locations = data.location;
+      else if (data.region) locations = data.region;
+
+      // 3. Extract Crime Type
+      const crimeType = data.crime_subcategory || data.crime_category || data.crime_type || "Not recorded";
+
+      // 4. Extract Date
+      const date = data.incident_date || data.complaint_date || data.date || "Not recorded";
+
+      // 5. Extract Status
+      const status = c.status || c.case_status || "SUBMITTED";
+
+      // 6. Extract Links
+      const links = Number(c.link_count || c.potential_links || 0);
+
+      return [
+        c.case_id || c.id || "Unknown",
+        crimeType,
+        date,
+        status,
+        links,
+        locations,
+        channels
+      ];
+    }
+
     function render() {
       const q = searchInput.value.trim().toLowerCase();
       const category = categorySelect.value;
@@ -620,35 +697,19 @@
       const region = regionSelect.value;
       const channel = channelSelect.value;
 
-      const allCases =
-        typeof CS !== "undefined" && Array.isArray(CS.cases)
-          ? CS.cases
-          : [];
-
-      const filtered = allCases.filter(x => {
+      const filtered = liveCases.filter(x => {
         const caseId = String(x[0] || "");
         const crimeType = String(x[1] || "");
         const caseStatus = String(x[3] || "");
         const caseRegion = String(x[5] || "");
         const caseChannel = String(x[6] || "");
 
-        const matchesSearch =
-          !q || x.join(" ").toLowerCase().includes(q);
-
-        const matchesCategory =
-          !category || getCategory(crimeType) === category;
-
-        const matchesType =
-          !type || crimeType === type;
-
-        const matchesStatus =
-          !status || caseStatus.toLowerCase().includes(status);
-
-        const matchesRegion =
-          !region || caseRegion === region;
-
-        const matchesChannel =
-          !channel || caseChannel === channel;
+        const matchesSearch = !q || x.join(" ").toLowerCase().includes(q);
+        const matchesCategory = !category || getCategory(crimeType) === category;
+        const matchesType = !type || crimeType === type;
+        const matchesStatus = !status || caseStatus.toLowerCase().includes(status);
+        const matchesRegion = !region || caseRegion.toLowerCase().includes(region.toLowerCase());
+        const matchesChannel = !channel || caseChannel.toLowerCase().includes(channel.toLowerCase());
 
         return (
           matchesSearch &&
@@ -660,8 +721,7 @@
         );
       });
 
-      resultCount.textContent =
-        `${filtered.length} of ${allCases.length} cases`;
+      resultCount.textContent = `${filtered.length} of ${liveCases.length} cases`;
 
       if (!filtered.length) {
         rows.innerHTML = `
@@ -685,8 +745,7 @@
 
       rows.innerHTML = filtered.map(x => {
         const id = String(x[0] || "");
-        const caseUrl = "case-details.html?case=" +
-          encodeURIComponent(id);
+        const caseUrl = "case-details.html?case=" + encodeURIComponent(id);
 
         return `
           <tr
@@ -695,9 +754,7 @@
             aria-label="Open case ${esc(id)}"
             data-case-url="${esc(caseUrl)}"
           >
-            <td>
-              <strong class="case-id-link">${esc(id)}</strong>
-            </td>
+            <td><strong class="case-id-link">${esc(id)}</strong></td>
             <td>${esc(x[1] || "Not recorded")}</td>
             <td>${esc(x[2] || "Not recorded")}</td>
             <td>${statusBadge(x[3])}</td>
@@ -733,10 +790,7 @@
       control.addEventListener("change", render);
     });
 
-    document.getElementById("clearFilters").addEventListener(
-      "click",
-      clearCaseFilters
-    );
+    document.getElementById("clearFilters").addEventListener("click", clearCaseFilters);
 
     rows.addEventListener("click", event => {
       const row = event.target.closest("tr[data-case-url]");
@@ -747,14 +801,50 @@
 
     rows.addEventListener("keydown", event => {
       const row = event.target.closest("tr[data-case-url]");
-
       if (row && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
         location.href = row.dataset.caseUrl;
       }
     });
 
-    render();
+    /*
+     * Fetch cases from the backend API and populate the table.
+     */
+    async function loadCases() {
+      try {
+        const response = await fetch("http://127.0.0.1:5000/api/cases");
+
+        if (!response.ok) {
+          throw new Error(`Server returned ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (data.status !== "success" || !Array.isArray(data.cases)) {
+          throw new Error("Invalid response format from server.");
+        }
+
+        liveCases = data.cases.map(normalizeCase);
+
+        render();
+      } catch (err) {
+        console.error("Failed to load cases:", err);
+        rows.innerHTML = `
+          <tr>
+            <td colspan="7">
+              <div class="empty-state">
+                <div class="empty-icon" style="color: #ff7a7a;">⚠</div>
+                <h3>Could not connect to database</h3>
+                <p>${esc(err.message || "Please make sure the LinkageX backend is running on port 5000.")}</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        resultCount.textContent = "Connection failed";
+      }
+    }
+
+    loadCases();
   </script>
 </body>
 </html>

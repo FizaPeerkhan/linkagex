@@ -482,7 +482,7 @@ def _sentence_span(text: str, start: int, end: int) -> Tuple[int, int]:
         elif m.start() >= end: return s, m.start()
     return s, len(text)
 
-_LEFT_LOSS = [re.compile(p, re.IGNORECASE) for p in [r"\b(?:i|we)\s+(?:\w+\s+){0,3}?(?:paid|transferred|sent|deposited|invested|spent|lost|gave|wired|remitted)\b", r"\blost\b", r"\b(?:i|we)\s+(?:\w+\s+){0,2}made\s+(?:a\s+|the\s+)?payments?\b"]]
+_LEFT_LOSS = [re.compile(p, re.IGNORECASE) for p in [r"\b(?:i|we)\s+(?:\w+\s+){0,8}?(?:paid|transferred|sent|deposited|invested|spent|lost|gave|wired|remitted)\b", r"\blost\b", r"\b(?:i|we)\s+(?:\w+\s+){0,2}made\s+(?:a\s+|the\s+)?payments?\b"]]
 _LEFT_DEMAND = [re.compile(p, re.IGNORECASE) for p in [r"\b(?:asked|told|requested|demanded|instructed|wanted|required)\b[^.]{0,40}?\b(?:pay|transfer|send|deposit|invest|give)\b", r"\b(?:demanded|demanding|asking for|asked for|requested)\b"]]
 _LEFT_MENTION = [re.compile(p, re.IGNORECASE) for p in [r"\b(?:prize|reward|lottery|cashback|salary|stipend|balance|limit|worth|valued at|won)\b"]]
 _NEGATION = re.compile(r"\b(?:not|never|no|didn't|haven't|hadn't)\b", re.IGNORECASE)
@@ -1270,6 +1270,124 @@ def print_analysis(result: Dict[str, Any]) -> None:
     print("\nMissing Fields:\n" + str(result.get("missing_fields", [])))
     print("\nNeeds Review:\n" + str(result.get("needs_review", True)))
     print("\n" + "=" * 70)
+
+
+
+
+# LINKAGEX_EXTRACTION_IMPROVEMENTS_V2
+# Consolidated, persistent extraction improvements from the LinkageX notebook.
+# These patterns are intentionally context-bound to reduce unsupported labels.
+
+# 1. Modus operandi: KYC-based account-blocking threat.
+MO_PATTERNS[
+    "Attacker threatened account blocking unless KYC was verified immediately."
+] = [
+    r"\bkyc\b.{0,100}\baccount\b.{0,40}\b(?:blocked|block)\b",
+    r"\baccount\b.{0,60}\b(?:blocked|block)\b.{0,80}\bkyc\b",
+    r"\b(?:complete|update|verify)\b.{0,40}\bkyc\b.{0,80}\b(?:blocked|suspended)\b",
+]
+
+# 2. Deception methods: distinguish impersonation, fake support and urgency.
+DECEPTION_PATTERNS.update({
+    "Bank impersonation": [
+        r"\bclaiming to be\b.{0,60}\b(?:from\s+)?(?:my\s+)?bank\b",
+        r"\bclaiming to be\b.{0,60}\bcustomer support\b",
+        r"\bpretending to be\b.{0,60}\b(?:bank|customer support)\b",
+        r"\bposing as\b.{0,60}\b(?:bank|customer support)\b",
+    ],
+    "Fake customer support": [
+        r"\bcustomer support executive\b",
+        r"\bfake customer support\b",
+        r"\bfake bank (?:employee|representative|official)\b",
+    ],
+    "Fake verification": [
+        r"\bfake\s+(?:kyc|account) verification\b",
+        r"\bkyc verification\s+(?:was\s+)?(?:fake|fraudulent)\b",
+        r"\bverification was incomplete\b",
+        r"\b(?:incomplete|pending)\s+kyc\b",
+    ],
+    "Urgency": [
+        r"\bimmediately\b",
+        r"\bwithout delay\b",
+        r"\baccount\b.{0,50}\b(?:would be|will be|could be|get)\s+blocked\b",
+    ],
+    "Account suspension threat": [
+        r"\baccount\b.{0,60}\b(?:would be|will be|could be)\s+(?:blocked|suspended)\b",
+        r"\b(?:block|suspend)\b.{0,50}\baccount\b.{0,50}\bunless\b",
+    ],
+})
+
+# 3. Victim actions. Context-bound patterns handle:
+#    "asked me to enter bank details and OTP ... I entered the requested information".
+#    A generic "after doing so" rule is deliberately excluded because it is ambiguous.
+VICTIM_ACTION_PATTERNS.update({
+    "Shared personal information": [
+        r"\bentered\b.{0,50}\b(?:bank|account|personal)\s+details\b",
+        r"\bprovided\b.{0,50}\b(?:bank|account|personal)\s+details\b",
+        r"\bshared\b.{0,50}\b(?:bank|account|personal)\s+details\b",
+        r"\b(?:bank|account|personal)\s+details\b.{0,160}\bentered the requested information\b",
+        r"\bentered the requested information\b.{0,100}\b(?:bank|account|personal)\s+details\b",
+        r"\basked me to enter\b.{0,60}\b(?:bank|account)\s+details\b.{0,160}\bentered\b",
+    ],
+    "Shared OTP": [
+        r"\bentered\b.{0,50}\botp\b",
+        r"\bprovided\b.{0,50}\botp\b",
+        r"\bshared\b.{0,50}\botp\b",
+        r"\bgave\b.{0,40}\botp\b",
+        r"\b(?:otp|one[- ]time password)\b.{0,160}\bentered the requested information\b",
+        r"\bentered the requested information\b.{0,100}\b(?:otp|one[- ]time password)\b",
+        r"\basked me to enter\b.{0,60}\botp\b.{0,160}\bentered\b",
+    ],
+})
+
+# 4. Attacker actions remain separate from victim actions and individually labelled.
+ATTACKER_ACTION_PATTERNS.update({
+    "Impersonated bank employee": [
+        r"\bclaiming to be\b.{0,70}\b(?:customer support executive|bank employee|bank representative|bank official)\b",
+        r"\bpretending to be\b.{0,70}\b(?:customer support executive|bank employee|bank representative|bank official)\b",
+        r"\bposing as\b.{0,70}\b(?:customer support executive|bank employee|bank representative|bank official)\b",
+    ],
+    "Sent phishing link": [
+        r"\bsent me a link\b",
+        r"\bsent\b.{0,50}\blink\b.{0,60}\b(?:whatsapp|verification|kyc|account)\b",
+        r"\bshared\b.{0,40}\blink\b.{0,60}\b(?:verification|kyc|account)\b",
+    ],
+    "Requested OTP": [
+        r"\binstructed me to enter\b.{0,50}\botp\b",
+        r"\basked me to enter\b.{0,50}\botp\b",
+        r"\brequested\b.{0,40}\botp\b",
+        r"\basked for\b.{0,30}\botp\b",
+        r"\btold me to provide\b.{0,40}\botp\b",
+    ],
+    "Threatened account suspension": [
+        r"\baccount\b.{0,60}\b(?:would be|will be|could be)\s+(?:blocked|suspended)\b",
+        r"\bthreatened\b.{0,80}\b(?:block|suspend)\b.{0,40}\baccount\b",
+    ],
+})
+
+# 5. Improve outcome detection when a scammer's number becomes unreachable.
+OUTCOME_PATTERNS.setdefault("Scammer Stopped Responding", []).extend([
+    r"\b(?:phone|mobile|contact)\s+number\b.{0,50}\bswitched off\b",
+    r"\bnumber\s+was\s+switched off\b",
+    r"\bphone\s+was\s+switched off\b",
+])
+
+# A threatened future block is not an observed outcome. Preserve the existing
+# validator, then remove Account Blocked only when the wording is conditional.
+_validate_outcomes_against_text_base = _validate_outcomes_against_text
+def _validate_outcomes_against_text(text: str, outcomes: list) -> list:
+    cleaned = _validate_outcomes_against_text_base(text, outcomes)
+    threatened_block = re.search(
+        r"\baccount\b.{0,100}\b(?:would|will|could|may|might)\s+be\s+blocked\b",
+        text, flags=re.IGNORECASE
+    )
+    confirmed_block = re.search(
+        r"\b(?:account\s+(?:was|has been|is)\s+blocked|blocked\s+my\s+account)\b",
+        text, flags=re.IGNORECASE
+    )
+    if threatened_block and not confirmed_block:
+        cleaned = [x for x in cleaned if x != "Account Blocked"]
+    return cleaned
 
 
 # ============================================================
