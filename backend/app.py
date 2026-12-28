@@ -3,10 +3,18 @@ from flask_cors import CORS
 import uuid
 import os
 import json
+
 #clusters
 from services.cluster_service import get_clusters
 #dashboard
 from services.dashboard_service import get_dashboard
+
+#cases repo
+from services.case_list_service import get_case_list
+
+#patterns
+from services.pattern_service import get_patterns
+
 # 1. Authentication Imports
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -210,12 +218,12 @@ def list_cases():
 @app.route("/api/cases/<case_id>", methods=["GET"])
 def case_details(case_id):
     try:
-        case = get_case_by_id_from_db(case_id)
-        if case: return jsonify({"status": "success", "case": case})
-        csv_case = get_case_by_id(case_id)
-        if csv_case: return jsonify({"status": "success", "case": csv_case})
+        case = get_case_by_id(case_id) or get_case_by_id_from_db(case_id)
+        if case:
+            return jsonify({"status": "success", "case": case})
         return jsonify({"status": "error", "message": "Case not found"}), 404
-    except Exception as e: return jsonify({"status": "error", "message": str(e)}), 500
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
 
 @app.route("/api/linkage", methods=["POST"])
 def linkage():
@@ -287,6 +295,16 @@ def clusters():
 @app.route("/api/dashboard", methods=["GET"])
 def dashboard():
     return jsonify({"status": "success", **get_dashboard()})
+
+#cases
+@app.route("/api/case-list", methods=["GET"])
+def case_list():
+    return jsonify({"status": "success", **get_case_list()})
+
+#patterns
+@app.route("/api/patterns", methods=["GET"])
+def patterns():
+    return jsonify({"status": "success", **get_patterns(request.args)})
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)

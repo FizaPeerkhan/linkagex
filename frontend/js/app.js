@@ -198,11 +198,12 @@ function initShell(role, active) {
           active: []
         },
         {
-          label: "Upload Report",
-          href: "upload-report.html",
-          icon: "upload",
-          active: ["Upload Report"]
+        label: "Crime Patterns",
+        href: "patterns.html",
+        icon: "cluster",
+        active: ["Crime Patterns"]
         },
+       
         {
           label: "Profile",
           href: "profile.html",

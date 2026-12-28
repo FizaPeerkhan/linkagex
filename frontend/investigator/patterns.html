@@ -1,0 +1,655 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Crime Patterns — LinkageX</title>
+
+<link rel="stylesheet" href="../css/style.css">
+
+<style>
+  .patterns-page {
+    padding-bottom: 35px;
+  }
+
+  .patterns-page h2 {
+    margin: 30px 0 12px;
+    font-size: 18px;
+    color: #e9f1f8;
+  }
+
+  .patterns-page p {
+    color: #8fa0b6;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .filter-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    padding: 16px;
+    margin: 18px 0;
+    background: #0d1420;
+    border: 1px solid rgba(148,197,224,.18);
+  }
+
+  .filter-panel label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #8fa0b6;
+    font-size: 11px;
+  }
+
+  .filter-panel select,
+  .filter-panel input,
+  .filter-panel button {
+    min-height: 36px;
+    max-width: 230px;
+    padding: 7px 10px;
+    color: #e9f1f8;
+    background: #111c2a;
+    border: 1px solid rgba(148,197,224,.25);
+    border-radius: 4px;
+    color-scheme: dark;
+  }
+
+  .filter-panel button {
+    cursor: pointer;
+    background: #123044;
+    border-color: #28718d;
+  }
+
+  .filter-panel button:hover {
+    background: #19435b;
+  }
+
+  .filter-panel a {
+    padding: 9px 4px;
+    color: #54d9ff;
+    font-size: 12px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 16px 0 24px;
+  }
+
+  .summary-card {
+    padding: 16px;
+    background: #0d1420;
+    border: 1px solid rgba(148,197,224,.18);
+  }
+
+  .summary-card span {
+    color: #8fa0b6;
+    font-size: 12px;
+  }
+
+  .summary-card strong {
+    display: block;
+    margin-top: 8px;
+    color: #54d9ff;
+    font-size: 25px;
+  }
+
+  .pattern-box {
+    min-width: 0;
+    padding: 16px;
+    background: #0d1420;
+    border: 1px solid rgba(148,197,224,.18);
+  }
+
+  .pattern-box .note {
+    margin-top: 12px;
+    color: #8fa0b6;
+    font-size: 11px;
+  }
+
+  .pattern-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .pattern-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .pattern-table th,
+  .pattern-table td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid rgba(148,197,224,.14);
+    white-space: nowrap;
+  }
+
+  .pattern-table th {
+    color: #8fa0b6;
+    font-weight: 600;
+  }
+
+  .pattern-table td {
+    color: #e9f1f8;
+  }
+
+  .heat-cell {
+    min-width: 75px;
+    text-align: center !important;
+    line-height: 1.6;
+  }
+
+  .heat-cell strong {
+    display: block;
+    font-size: 13px;
+  }
+
+  .heat-cell small {
+    color: #c2d4e2;
+    font-size: 10px;
+  }
+
+  .increase {
+    color: #ff9b9b !important;
+  }
+
+  .decrease {
+    color: #8be0b1 !important;
+  }
+
+  .neutral {
+    color: #8fa0b6 !important;
+  }
+
+  .empty-state {
+    padding: 18px 0;
+    color: #8fa0b6;
+    font-size: 12px;
+  }
+
+  .section-description {
+    margin: -5px 0 12px;
+  }
+
+  @media (max-width: 600px) {
+    .filter-panel {
+      align-items: stretch;
+    }
+
+    .filter-panel label,
+    .filter-panel select,
+    .filter-panel input {
+      width: 100%;
+      max-width: none;
+    }
+
+    .filter-panel button {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<script src="../js/data.js"></script>
+<script src="../js/app.js"></script>
+
+<script>
+const c = shell("investigator", "Crime Patterns");
+
+c.innerHTML = pageHead(
+  "Crime Patterns",
+  "Explore relationships between reported cybercrime types, victim profiles, communication, location and time."
+);
+
+const params = new URLSearchParams(location.search);
+
+const nice = value =>
+  String(value ?? "")
+    .replaceAll("_", " ")
+    .replaceAll(" → ", " → ");
+
+const num = value =>
+  Number(value || 0).toLocaleString("en-IN");
+
+const money = value =>
+  "₹" + Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2
+  });
+
+const table = (headers, body) => {
+  if (!body || !body.length) {
+    return `<div class="empty-state">No data available for these filters.</div>`;
+  }
+
+  return `
+    <div class="pattern-table-wrap">
+      <table class="pattern-table">
+        <thead>
+          <tr>
+            ${headers.map(header => `<th>${esc(header)}</th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>${body.join("")}</tbody>
+      </table>
+    </div>
+  `;
+};
+
+const box = (title, description, content) => `
+  <section>
+    <h2>${title}</h2>
+    <div class="pattern-box">
+      ${content}
+      <p class="note">${description}</p>
+    </div>
+  </section>
+`;
+
+const heatmap = (label, data) => {
+  if (!data || !data.rows || !data.rows.length) {
+    return `<div class="empty-state">No matching data available.</div>`;
+  }
+
+  const maximum = Math.max(
+    1,
+    ...data.rows.flatMap(row => row.counts)
+  );
+
+  const headers = [
+    label,
+    ...data.columns.map(nice),
+    "Total"
+  ];
+
+  const body = data.rows.map(row => {
+    const cells = row.counts.map((count, index) => {
+      const percentage = row.percentages[index] || 0;
+      const opacity = Math.min(0.65, (count / maximum) * 0.65);
+
+      return `
+        <td
+          class="heat-cell"
+          style="background:rgba(84,217,255,${opacity.toFixed(2)})"
+          title="${num(count)} cases; ${percentage}% of this row"
+        >
+          <strong>${num(count)}</strong>
+          <small>${percentage}%</small>
+        </td>
+      `;
+    }).join("");
+
+    return `
+      <tr>
+        <td>${esc(nice(row.label))}</td>
+        ${cells}
+        <td><strong>${num(row.total)}</strong></td>
+      </tr>
+    `;
+  });
+
+  return table(headers, body);
+};
+
+async function start() {
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:5000/api/patterns?${params.toString()}`
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.status !== "success") {
+      throw new Error(data.message || "Could not load pattern data.");
+    }
+
+    render(data);
+
+  } catch (error) {
+    console.error("Crime patterns error:", error);
+
+    c.innerHTML += `
+      <div class="empty-state">
+        Could not load crime patterns. Check that the Flask server is running
+        and that the /api/patterns endpoint is available.
+      </div>
+    `;
+  }
+}
+
+
+function render(data) {
+
+  const pick = (name, label) => {
+    const options = data.options?.[name] || [];
+
+    return `
+      <label>
+        ${label}
+        <select name="${name}">
+          <option value="">All</option>
+
+          ${options.map(value => `
+            <option
+              value="${esc(value)}"
+              ${params.get(name) === value ? "selected" : ""}
+            >
+              ${esc(nice(value))}
+            </option>
+          `).join("")}
+
+        </select>
+      </label>
+    `;
+  };
+
+  const day = (name, label) => `
+    <label>
+      ${label}
+      <input
+        type="date"
+        name="${name}"
+        value="${esc(params.get(name) || "")}"
+      >
+    </label>
+  `;
+
+  const sequenceRows = (data.sequences || []).map(item => `
+    <tr>
+      <td>${esc(nice(item.sequence))}</td>
+      <td>${num(item.count)}</td>
+    </tr>
+  `);
+
+  const moneyRows = (data.money || []).map(item => `
+    <tr>
+      <td>${esc(nice(item.subcategory))}</td>
+      <td>${num(item.case_count)}</td>
+      <td>${money(item.median_loss)}</td>
+      <td>${money(item.total_loss)}</td>
+    </tr>
+  `);
+
+  const changeRows = (data.changes || []).map(item => {
+    const difference = Number(item.difference || 0);
+
+    let changeText = "—";
+    let changeClass = "neutral";
+
+    if (item.percentage_change !== null &&
+        item.percentage_change !== undefined) {
+
+      changeText =
+        `${item.percentage_change > 0 ? "+" : ""}${item.percentage_change}%`;
+
+    } else if (item.before === 0 && item.recent > 0) {
+      changeText = "New in recent period";
+    }
+
+    if (difference > 0) {
+      changeClass = "increase";
+    } else if (difference < 0) {
+      changeClass = "decrease";
+    }
+
+    return `
+      <tr>
+        <td>${esc(nice(item.subcategory))}</td>
+        <td>${num(item.before)}</td>
+        <td>${num(item.recent)}</td>
+        <td class="${changeClass}">
+          ${difference > 0 ? "+" : ""}${num(difference)}
+        </td>
+        <td class="${changeClass}">
+          ${esc(changeText)}
+        </td>
+      </tr>
+    `;
+  });
+
+  const timing = data.timing || {};
+
+  const timingCards = timing.valid_count > 0 ? `
+    <div class="summary-grid">
+
+      <div class="summary-card">
+        <span>Busiest weekday</span>
+        <strong>${esc(timing.peak_day.label)}</strong>
+        <p>${num(timing.peak_day.count)} cases (${timing.peak_day.percentage}%)</p>
+      </div>
+
+      <div class="summary-card">
+        <span>Busiest time interval</span>
+        <strong>${esc(timing.peak_slot.label)}</strong>
+        <p>${num(timing.peak_slot.count)} cases (${timing.peak_slot.percentage}%)</p>
+      </div>
+
+      <div class="summary-card">
+        <span>Most frequent combination</span>
+        <strong>${esc(timing.peak_combination.day)}</strong>
+        <p>${esc(timing.peak_combination.slot)} ·
+          ${num(timing.peak_combination.count)} cases
+          (${timing.peak_combination.percentage}%)
+        </p>
+      </div>
+
+      <div class="summary-card">
+        <span>Valid incident timestamps</span>
+        <strong>${num(timing.valid_count)}</strong>
+        <p>Out of ${num(data.total)} matching complaints</p>
+      </div>
+
+    </div>
+  ` : `<div class="empty-state">
+    No valid incident start timestamps are available for these filters.
+  </div>`;
+
+  const timingObservations = (timing.observations || []).map(
+    observation => `<li>${esc(observation)}</li>`
+  ).join("");
+
+  const timingCrimeRows = (timing.subcategory_peaks || []).map(item => `
+    <tr>
+      <td>${esc(nice(item.subcategory))}</td>
+      <td>${esc(item.peak_slot)}</td>
+      <td>${num(item.case_count)}</td>
+      <td>${item.percentage}%</td>
+      <td>${num(item.total_with_time)}</td>
+    </tr>
+  `);
+
+  const timingMissingNote = `
+    ${num(timing.valid_count)} complaints have valid incident start times.
+    ${num(timing.missing_count)} matching complaints have missing or invalid
+    timestamps and are excluded from the timing analysis.
+  `;
+
+
+  c.innerHTML += `
+    <div class="patterns-page">
+
+      <form class="filter-panel" method="get">
+
+        ${pick("crime_category", "Crime category")}
+        ${pick("crime_subcategory", "Subcategory")}
+        ${pick("channel", "Communication channel")}
+        ${pick("incident_state", "Incident state")}
+
+        ${day("date_from", "From date")}
+        ${day("date_to", "To date")}
+
+        <button type="submit">Apply filters</button>
+
+        <a href="patterns.html">Clear filters</a>
+
+      </form>
+
+
+      <div class="summary-grid">
+
+        <div class="summary-card">
+          <span>Matching complaints</span>
+          <strong>${num(data.total)}</strong>
+        </div>
+
+        <div class="summary-card">
+          <span>Cases with known victim age</span>
+          <strong>${num(data.age_known)}</strong>
+        </div>
+
+        <div class="summary-card">
+          <span>Subcategories with reported loss</span>
+          <strong>${num((data.money || []).length)}</strong>
+        </div>
+
+        <div class="summary-card">
+          <span>Communication sequences found</span>
+          <strong>${num((data.sequences || []).length)}</strong>
+        </div>
+
+      </div>
+
+
+      ${box(
+        "1. Who reports what?",
+        `Victim age-group distribution across crime subcategories. Percentages are calculated within each subcategory. Only ${num(data.age_known)} matching cases have a known age group.`,
+        heatmap("Crime subcategory", data.who)
+      )}
+
+
+      ${box(
+        "2. Victim profession and crime type",
+        "Shows how reported crime subcategories are distributed across victim professions. These are counts in the dataset, not population-level risk estimates.",
+        heatmap("Crime subcategory", data.profession)
+      )}
+
+
+      ${box(
+        "3. Where do incidents occur?",
+        "The most common incident cities are compared across crime subcategories. The percentage in each cell is relative to its subcategory row.",
+        heatmap("Crime subcategory", data.where)
+      )}
+
+
+      
+      ${box(
+        "4. Incident Timing Intelligence",
+        "Analysis of reported incident start times, not complaint submission times.",
+        `
+          <h3 style="color:#e9f1f8;margin:0 0 8px;">
+            When are incidents most frequently reported to have started?
+          </h3>
+
+          ${timingCards}
+
+          <h3 style="color:#e9f1f8;margin:24px 0 10px;">
+            Key observations
+          </h3>
+
+          ${
+            timingObservations
+              ? `<ul style="color:#c2d4e2;font-size:13px;line-height:1.9;padding-left:20px;">
+                  ${timingObservations}
+                 </ul>`
+              : `<p>No timing observations can be generated.</p>`
+          }
+
+          <h3 style="color:#e9f1f8;margin:24px 0 10px;">
+            Timing differences across crime subcategories
+          </h3>
+
+          ${table(
+            [
+              "Crime subcategory",
+              "Most frequent interval",
+              "Cases in interval",
+              "Share of timed cases",
+              "Cases with valid time"
+            ],
+            timingCrimeRows
+          )}
+
+          <h3 style="color:#e9f1f8;margin:24px 0 10px;">
+            Detailed weekday and time distribution
+          </h3>
+
+          ${heatmap("Weekday", data.when)}
+
+          <p class="note">${timingMissingNote}</p>
+        `
+      )}
+
+
+
+      ${box(
+        "5. Which communication channels are reported?",
+        "Primary communication channel across crime subcategories. This describes reported contact channels, not confirmed attacker infrastructure.",
+        heatmap("Crime subcategory", data.channels)
+      )}
+
+
+      ${box(
+        "6. How does communication unfold?",
+        "Most frequently recorded multi-step communication sequences.",
+        table(
+          ["Communication sequence", "Cases"],
+          sequenceRows
+        )
+      )}
+
+
+      ${box(
+        "7. Financial impact",
+        "Only cases with a positive reported loss are included. Median loss is less affected by unusually large values than average loss.",
+        table(
+          [
+            "Crime subcategory",
+            "Cases with loss",
+            "Median loss",
+            "Total reported loss"
+          ],
+          moneyRows
+        )
+      )}
+
+
+      ${box(
+        "8. Recent change in reported complaints",
+        `Compares the 30 days ending ${esc(data.period_end || "unavailable")} with the preceding 30 days. The comparison uses the selected filters except the From date.`,
+        table(
+          [
+            "Crime subcategory",
+            "Previous 30 days",
+            "Recent 30 days",
+            "Count change",
+            "Percentage change"
+          ],
+          changeRows
+        )
+      )}
+
+      <p>
+        <strong>Interpretation note:</strong>
+        These visualisations describe patterns in the synthetic V3 complaint
+        dataset. They should not be interpreted as actual cybercrime
+        prevalence, population risk, confirmed criminal networks, or proof
+        that two complaints share an offender.
+      </p>
+
+    </div>
+  `;
+}
+
+start();
+</script>
+
+</body>
+</html>

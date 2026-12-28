@@ -27,7 +27,6 @@
       border-radius: 14px;
       background: linear-gradient(145deg, #0d1420, #080d16);
       box-shadow: 0 16px 45px rgba(0,0,0,.16);
-      position: relative;
     }
 
     #content .case-repository-card::before,
@@ -305,7 +304,7 @@
       background: rgba(94,230,155,.08);
     }
 
-    /* Empty / Loading state */
+    /* Empty state */
 
     #content .empty-state {
       padding: 48px 20px;
@@ -331,20 +330,6 @@
 
     #content .empty-state button {
       margin-top: 18px;
-    }
-
-    #content .loading-spinner {
-      width: 32px;
-      height: 32px;
-      border: 2px solid rgba(148,197,224,.2);
-      border-top-color: #54d9ff;
-      border-radius: 50%;
-      animation: spin .8s linear infinite;
-      margin: 0 auto 12px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
     }
 
     /* Responsive layout */
@@ -468,30 +453,13 @@
 
         <div class="filters">
           <select id="category" aria-label="Filter by category">
-            <option value="">All Categories</option>
-            <option value="Financial Fraud">Financial Fraud</option>
-            <option value="Social Engineering">Social Engineering</option>
-          </select>
+            <option value="">All Categories</option></select>
 
           <select id="type" aria-label="Filter by crime type">
-            <option value="">All Crime Types</option>
-            <option value="Loan Scam">Loan Scam</option>
-            <option value="UPI Fraud">UPI Fraud</option>
-            <option value="Phishing">Phishing</option>
-            <option value="Fake Job Offer">Fake Job Offer</option>
-            <option value="Investment Scam">Investment Scam</option>
-            <option value="Online Shopping Fraud">Online Shopping Fraud</option>
-            <option value="Fraudulent Transfer">Fraudulent Transfer</option>
-          </select>
+            <option value="">All Crime Types</option></select>
 
           <select id="channel" aria-label="Filter by channel">
-            <option value="">All Channels</option>
-            <option value="WhatsApp">WhatsApp</option>
-            <option value="UPI">UPI</option>
-            <option value="Email">Email</option>
-            <option value="Telegram">Telegram</option>
-            <option value="Website">Website</option>
-          </select>
+            <option value="">All Channels</option></select>
 
           <select id="status" aria-label="Filter by status">
             <option value="">All Statuses</option>
@@ -504,17 +472,11 @@
           </select>
 
           <select id="region" aria-label="Filter by region">
-            <option value="">All Regions</option>
-            <option value="Mumbai">Mumbai</option>
-            <option value="Navi Mumbai">Navi Mumbai</option>
-            <option value="Pune">Pune</option>
-            <option value="Delhi">Delhi</option>
-            <option value="Bengaluru">Bengaluru</option>
-          </select>
+            <option value="">All Regions</option></select>
         </div>
 
         <div class="filter-meta">
-          <span id="resultCount">Loading cases from database...</span>
+          <span id="resultCount">Loading cases...</span>
           <span>CASE REPOSITORY / <strong>INVESTIGATOR VIEW</strong></span>
         </div>
 
@@ -531,18 +493,14 @@
                 <th>Channel</th>
               </tr>
             </thead>
-            <tbody id="rows">
-              <tr>
-                <td colspan="7">
-                  <div class="empty-state">
-                    <div class="loading-spinner"></div>
-                    <h3>Fetching cases from database...</h3>
-                    <p>Connecting to LinkageX backend.</p>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
+            <tbody id="rows"></tbody>
           </table>
+        </div>
+
+        <div class="filter-meta">
+          <button class="btn btn-secondary" id="prev" type="button">← Previous</button>
+          <span id="pageInfo"></span>
+          <button class="btn btn-secondary" id="next" type="button">Next →</button>
         </div>
 
       </div>
@@ -558,11 +516,6 @@
     const resultCount = document.getElementById("resultCount");
 
     /*
-     * Live cases array — populated from the backend API.
-     */
-    let liveCases = [];
-
-    /*
      * Apply the filter represented by the URL.
      */
     if (initialFilter === "new") {
@@ -573,44 +526,30 @@
       statusSelect.value = "Flagged";
     }
 
-    /*
-     * These categories are derived from the existing crime-type
-     * field in the case dataset.
-     */
-    function getCategory(crimeType) {
-      const type = String(crimeType || "").toLowerCase();
+    const PAGE_SIZE = 50;
+    let allCases = [];
+    let page = 0;
+    let loadMessage = "Loading cases...";
 
-      const financialTypes = [
-        "loan scam",
-        "upi fraud",
-        "investment scam",
-        "fraudulent transfer",
-        "online shopping fraud",
-        "payment fraud",
-        "bank fraud",
-        "online financial fraud"
-      ];
+    function fillOptions(select, values) {
+      [...new Set(values.filter(Boolean))].sort().forEach(v => select.add(new Option(v, v)));
+    }
 
-      const socialTypes = [
-        "phishing",
-        "fake job offer",
-        "impersonation",
-        "social engineering",
-        "cyberbullying",
-        "cyberstalking",
-        "online extortion",
-        "online/social media related crime"
-      ];
-
-      if (financialTypes.some(item => type.includes(item))) {
-        return "Financial Fraud";
+    async function loadCases() {
+      try {
+        const response = await fetch("http://127.0.0.1:5000/api/case-list");
+        const data = await response.json();
+        if (!response.ok || data.status !== "success") throw new Error(data.message);
+        allCases = data.cases;
+        loadMessage = data.database_available ? "" : " · website submissions unavailable";
+        fillOptions(categorySelect, allCases.map(x => x.category));
+        fillOptions(typeSelect, allCases.map(x => x.type));
+        fillOptions(channelSelect, allCases.flatMap(x => x.channels));
+        fillOptions(regionSelect, allCases.map(x => x.region));
+        render();
+      } catch (error) {
+        resultCount.textContent = "Could not load cases. Check that the Flask server is running.";
       }
-
-      if (socialTypes.some(item => type.includes(item))) {
-        return "Social Engineering";
-      }
-
-      return "Other";
     }
 
     function getStatusClass(status) {
@@ -620,7 +559,10 @@
       if (value.includes("flagged")) return "is-flagged";
       if (value.includes("resolved")) return "is-resolved";
       if (value.includes("review")) return "is-review";
-      if (value.includes("linked") || value.includes("correlated")) {
+      if (
+        value.includes("linked") ||
+        value.includes("correlated")
+      ) {
         return "is-linked";
       }
       if (value.includes("new") || value.includes("pending")) {
@@ -640,55 +582,6 @@
       `;
     }
 
-    /*
-     * Normalize a backend case object into a flat array row
-     * that matches the table's column order:
-     * [id, crimeType, date, status, links, region, channel]
-     */
-    /*
-     * Normalize a backend case object into a flat array row.
-     * This version checks multiple possible key names to ensure 
-     * it finds the data regardless of how the DB returns it.
-     */
-    function normalizeCase(c) {
-      // Check if data is nested inside an 'incident' object, or flat
-      const data = (c.incident && typeof c.incident === 'object') ? c.incident : c;
-
-      // 1. Extract Channels
-      let channels = "Not recorded";
-      if (Array.isArray(data.channels)) channels = data.channels.join(", ");
-      else if (data.channel) channels = data.channel;
-      else if (data.communication_channel) channels = data.communication_channel;
-
-      // 2. Extract Locations/Regions
-      let locations = "Not recorded";
-      if (Array.isArray(data.locations)) locations = data.locations.join(", ");
-      else if (data.location) locations = data.location;
-      else if (data.region) locations = data.region;
-
-      // 3. Extract Crime Type
-      const crimeType = data.crime_subcategory || data.crime_category || data.crime_type || "Not recorded";
-
-      // 4. Extract Date
-      const date = data.incident_date || data.complaint_date || data.date || "Not recorded";
-
-      // 5. Extract Status
-      const status = c.status || c.case_status || "SUBMITTED";
-
-      // 6. Extract Links
-      const links = Number(c.link_count || c.potential_links || 0);
-
-      return [
-        c.case_id || c.id || "Unknown",
-        crimeType,
-        date,
-        status,
-        links,
-        locations,
-        channels
-      ];
-    }
-
     function render() {
       const q = searchInput.value.trim().toLowerCase();
       const category = categorySelect.value;
@@ -697,31 +590,26 @@
       const region = regionSelect.value;
       const channel = channelSelect.value;
 
-      const filtered = liveCases.filter(x => {
-        const caseId = String(x[0] || "");
-        const crimeType = String(x[1] || "");
-        const caseStatus = String(x[3] || "");
-        const caseRegion = String(x[5] || "");
-        const caseChannel = String(x[6] || "");
+      const filtered = allCases.filter(x =>
+        (!q || [x.id, x.category, x.type, x.date, x.status, x.region, ...x.channels]
+          .join(" ").toLowerCase().includes(q)) &&
+        (!category || x.category === category) &&
+        (!type || x.type === type) &&
+        (!status || (status === "unlinked" ? x.links === 0
+          : status === "potentially linked" ? x.links > 0
+          : x.status.toLowerCase() === status)) &&
+        (!region || x.region === region) &&
+        (!channel || x.channels.includes(channel))
+      );
 
-        const matchesSearch = !q || x.join(" ").toLowerCase().includes(q);
-        const matchesCategory = !category || getCategory(crimeType) === category;
-        const matchesType = !type || crimeType === type;
-        const matchesStatus = !status || caseStatus.toLowerCase().includes(status);
-        const matchesRegion = !region || caseRegion.toLowerCase().includes(region.toLowerCase());
-        const matchesChannel = !channel || caseChannel.toLowerCase().includes(channel.toLowerCase());
+      const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      page = Math.min(page, pages - 1);
+      document.getElementById("pageInfo").textContent = `Page ${page + 1} of ${pages}`;
+      document.getElementById("prev").disabled = page === 0;
+      document.getElementById("next").disabled = page >= pages - 1;
 
-        return (
-          matchesSearch &&
-          matchesCategory &&
-          matchesType &&
-          matchesStatus &&
-          matchesRegion &&
-          matchesChannel
-        );
-      });
-
-      resultCount.textContent = `${filtered.length} of ${liveCases.length} cases`;
+      resultCount.textContent =
+        `${filtered.length} of ${allCases.length} cases${loadMessage}`;
 
       if (!filtered.length) {
         rows.innerHTML = `
@@ -743,9 +631,10 @@
         return;
       }
 
-      rows.innerHTML = filtered.map(x => {
-        const id = String(x[0] || "");
-        const caseUrl = "case-details.html?case=" + encodeURIComponent(id);
+      rows.innerHTML = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(x => {
+        const id = x.id;
+        const caseUrl = "case-details.html?case=" +
+          encodeURIComponent(id);
 
         return `
           <tr
@@ -754,13 +643,15 @@
             aria-label="Open case ${esc(id)}"
             data-case-url="${esc(caseUrl)}"
           >
-            <td><strong class="case-id-link">${esc(id)}</strong></td>
-            <td>${esc(x[1] || "Not recorded")}</td>
-            <td>${esc(x[2] || "Not recorded")}</td>
-            <td>${statusBadge(x[3])}</td>
-            <td>${esc(x[4] ?? "0")}</td>
-            <td>${esc(x[5] || "Not recorded")}</td>
-            <td>${esc(x[6] || "Not recorded")}</td>
+            <td>
+              <strong class="case-id-link">${esc(id)}</strong>
+            </td>
+            <td>${esc(x.type || "Not recorded")}</td>
+            <td>${esc(x.date || "Not recorded")}</td>
+            <td>${statusBadge(x.status)}</td>
+            <td>${esc(x.links ?? "—")}</td>
+            <td>${esc(x.region || "Not recorded")}</td>
+            <td>${esc(x.channels.join(", ") || "Not recorded")}</td>
           </tr>
         `;
       }).join("");
@@ -773,6 +664,7 @@
       channelSelect.value = "";
       statusSelect.value = "";
       regionSelect.value = "";
+      page = 0;
       render();
     }
 
@@ -786,11 +678,14 @@
       statusSelect,
       regionSelect
     ].forEach(control => {
-      control.addEventListener("input", render);
-      control.addEventListener("change", render);
+      control.addEventListener("input", () => { page = 0; render(); });
+      control.addEventListener("change", () => { page = 0; render(); });
     });
 
-    document.getElementById("clearFilters").addEventListener("click", clearCaseFilters);
+    document.getElementById("clearFilters").addEventListener(
+      "click",
+      clearCaseFilters
+    );
 
     rows.addEventListener("click", event => {
       const row = event.target.closest("tr[data-case-url]");
@@ -801,48 +696,15 @@
 
     rows.addEventListener("keydown", event => {
       const row = event.target.closest("tr[data-case-url]");
+
       if (row && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
         location.href = row.dataset.caseUrl;
       }
     });
 
-    /*
-     * Fetch cases from the backend API and populate the table.
-     */
-    async function loadCases() {
-      try {
-        const response = await fetch("http://127.0.0.1:5000/api/cases");
-
-        if (!response.ok) {
-          throw new Error(`Server returned ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        if (data.status !== "success" || !Array.isArray(data.cases)) {
-          throw new Error("Invalid response format from server.");
-        }
-
-        liveCases = data.cases.map(normalizeCase);
-
-        render();
-      } catch (err) {
-        console.error("Failed to load cases:", err);
-        rows.innerHTML = `
-          <tr>
-            <td colspan="7">
-              <div class="empty-state">
-                <div class="empty-icon" style="color: #ff7a7a;">⚠</div>
-                <h3>Could not connect to database</h3>
-                <p>${esc(err.message || "Please make sure the LinkageX backend is running on port 5000.")}</p>
-              </div>
-            </td>
-          </tr>
-        `;
-        resultCount.textContent = "Connection failed";
-      }
-    }
+    document.getElementById("prev").addEventListener("click", () => { page -= 1; render(); });
+    document.getElementById("next").addEventListener("click", () => { page += 1; render(); });
 
     loadCases();
   </script>
