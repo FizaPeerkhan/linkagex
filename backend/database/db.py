@@ -13,6 +13,20 @@ DB_CONFIG = {
 def get_connection():
     return pymysql.connect(**DB_CONFIG)
 
+from datetime import date
+
+def clean_date(value):
+    try:
+        return date.fromisoformat(str(value)).isoformat()
+    except ValueError:
+        return None
+
+def clean_amount(value):
+    try:
+        return float(str(value).replace(",", ""))
+    except ValueError:
+        return None
+    
 def save_case_to_db(case_payload):
     conn = get_connection()
     try:
@@ -23,11 +37,11 @@ def save_case_to_db(case_payload):
             sql_case = """INSERT INTO cases (case_id, source_type, incident_date, crime_category, crime_subcategory, modus_operandi, communication_channel, victim_city, victim_state, total_amount_lost, currency, transaction_reference, victim_email, victim_phone, status, needs_review, confidence_level, original_complaint_text, original_nlp_output, final_structured_data) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"""
             
             cursor.execute(sql_case, (
-                case_id, case_payload.get("source_type", "CITIZEN"), incident.get("incident_date"),
+                case_id, case_payload.get("source_type", "CITIZEN"), clean_date(incident.get("incident_date")),
                 incident.get("crime_category"), incident.get("crime_subcategory"),
                 ", ".join(incident.get("modus_operandi", [])) if isinstance(incident.get("modus_operandi"), list) else incident.get("modus_operandi"),
                 incident.get("channel"), incident.get("victim_city"), incident.get("victim_state"),
-                incident.get("amount_lost"), incident.get("currency", "INR"), incident.get("transaction_reference"),
+                clean_amount(incident.get("amount_lost")), incident.get("currency", "INR"), incident.get("transaction_reference"),
                 incident.get("victim_email"), incident.get("victim_phone"), "SUBMITTED",
                 1 if case_payload.get("needs_review", True) else 0, incident.get("confidence", "MEDIUM"),
                 case_payload.get("complaint_text", ""), json.dumps(incident.get("original_nlp", {})), json.dumps(incident)

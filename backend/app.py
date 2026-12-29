@@ -3,7 +3,8 @@ from flask_cors import CORS
 import uuid
 import os
 import json
-
+#tracking
+from services.tracking_service import tracking, make_token, link_case
 #clusters
 from services.cluster_service import get_clusters
 #dashboard
@@ -28,6 +29,8 @@ from database.db import get_connection, save_case_to_db, get_all_cases_from_db, 
 app = Flask(__name__)
 CORS(app)
 
+
+app.register_blueprint(tracking)
 # ============================================================
 # AUTHENTICATION HELPERS
 # ============================================================
@@ -181,6 +184,7 @@ def login():
         if user["role"] == "investigator" and user["verification_status"] != "verified": return jsonify({"success": False, "message": "Your investigator account is not verified."}), 403
 
         user.pop("password_hash", None)
+        user["token"] = make_token(user["id"])
         return jsonify({"success": True, "message": "Login successful.", "user": user})
     except Exception as e:
         print("Login error:", str(e))
@@ -204,6 +208,11 @@ def submit_case():
         data["case_id"] = case_id
         if "source_type" not in data: data["source_type"] = "CITIZEN"
         success = save_case_to_db(data)
+        if success:
+            try:
+                link_case(case_id)
+            except Exception as e:
+                print("Tracking link error:", e)
         if success: return jsonify({"status": "success", "message": "Complaint submitted successfully", "case_id": case_id}), 201
         else: return jsonify({"status": "error", "message": "Failed to save to database"}), 500
     except Exception as e: return jsonify({"status": "error", "message": str(e)}), 500
@@ -238,53 +247,11 @@ def linkage():
 # ============================================================
 # ML: AWARENESS PROFILE ENDPOINT
 # ============================================================
-@app.route("/api/awareness-profile", methods=["POST"])
-def get_awareness_profile():
-    if not RISK_PROFILES:
-        return jsonify({"status": "error", "message": "Risk profiles not loaded on server"}), 500
+from services.awareness_service import get_awareness
 
-    try:
-        data = request.get_json(silent=True) or {}
-
-        # 1. Extract registration data
-        age = data.get('age_group', 'Unknown')
-        profession = data.get('profession', 'Unknown')
-        
-        # 2. Look up the exact demographic profile
-        lookup_key = f"{age}_{profession}"
-        profile_data = RISK_PROFILES.get(lookup_key, RISK_PROFILES.get("FALLBACK"))
-
-        # 3. Sort the crimes from highest risk to lowest
-        sorted_risks = sorted(profile_data.items(), key=lambda x: x[1], reverse=True)
-
-        # 4. Group them into Broad Categories for the UI
-        broad_risks = {
-            'Financial Scam Risk': 0.0,
-            'Social/Harassment Risk': 0.0,
-            'Technical Attack Risk': 0.0,
-            'Other Cyber Risks': 0.0
-        }
-
-        for crime, score in sorted_risks:
-            broad_category = map_to_broad_risk(crime)
-            broad_risks[broad_category] += score
-
-        # 5. Format for Frontend (removes 0% categories)
-        final_predictions = [
-            {"crime_category": category, "vulnerability_score": round(score, 2)} 
-            for category, score in sorted(broad_risks.items(), key=lambda x: x[1], reverse=True)
-            if score > 0 
-        ]
-
-        return jsonify({
-            "status": "success",
-            "profile": {"age_group": age, "profession": profession},
-            "ml_predictions": final_predictions 
-        })
-
-    except Exception as e:
-        print(f"Empirical Engine Error: {e}")
-        return jsonify({"status": "error", "message": str(e)}), 500
+@app.route("/api/awareness", methods=["GET"])
+def awareness():
+    return jsonify({"status": "success", **get_awareness(request.args)})
 #clusters
 @app.route("/api/clusters", methods=["GET"])
 def clusters():

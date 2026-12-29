@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investigator Dashboard — LinkageX</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  .dash h2 { margin: 28px 0 12px; font-size: 18px; color: #e9f1f8; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .grid.wide { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .box { min-width: 0; padding: 15px; background: #0d1420; border: 1px solid rgba(148,197,224,.18); color: #8fa0b6; font-size: 12px; }
+  .box strong { display: block; margin-top: 6px; color: #54d9ff; font-size: 26px; }
+  .box h3 { margin: 0 0 10px; color: #e9f1f8; font-size: 13px; }
+  .row { display: grid; grid-template-columns: minmax(0, 1.4fr) 1fr 44px; gap: 8px; align-items: center; margin-top: 7px; }
+  .row span { overflow-wrap: anywhere; }
+  .row i { display: block; height: 6px; background: #54d9ff; }
+  .row b { text-align: right; color: #e9f1f8; font-weight: 500; }
+  .dash p { color: #8fa0b6; font-size: 12px; margin-top: 8px; }
+  .dash a { color: #54d9ff; }
+  .chart { position: relative; height: 270px; }
+  #category { max-height: none; }
+  .box:has(#category) .chart { height: 340px; }
+</style>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="../js/data.js"></script>
+<script src="../js/app.js"></script>
+<script>
+const c = shell("investigator", "Dashboard");
+c.innerHTML = pageHead("Investigator Dashboard", "Overview of the complaint repository.",
+  '<a class="btn btn-primary" href="upload-report.html">↑ Upload Report</a>');
+
+const num = v => v === null ? "—" : Number(v).toLocaleString("en-IN");
+const card = (label, value) => `<div class="box">${label}<strong>${num(value)}</strong></div>`;
+const bars = (title, items) => {
+  const max = Math.max(1, ...items.map(x => x[1]));
+  return `<div class="box"><h3>${title}</h3>${items.map(([name, n]) =>
+    `<div class="row"><span>${esc(String(name).replaceAll("_", " "))}</span><div><i style="width:${n / max * 100}%"></i></div><b>${num(n)}</b></div>`
+  ).join("")}</div>`;
+};
+
+const nice = v => String(v).replaceAll("_", " ");
+const canvas = (title, id, note = "") =>
+  `<div class="box"><h3>${title}</h3><div class="chart"><canvas id="${id}" role="img" aria-label="${title}"></canvas></div>${note ? `<p>${note}</p>` : ""}</div>`;
+
+function draw(id, type, items, options = {}) {
+  const element = document.getElementById(id);
+  if (typeof Chart === "undefined") {  // no internet: show plain bars instead
+    element.closest(".box").outerHTML = bars(element.getAttribute("aria-label"), items);
+    return;
+  }
+  const colors = ["#54d9ff", "#ffb454", "#8b7cf6", "#4ade80", "#f472b6", "#facc15", "#94a3b8", "#fb7185"];
+  const donut = type === "doughnut";
+  Chart.defaults.color = "#8fa0b6";
+  new Chart(element, {
+    type,
+    data: {
+      labels: items.map(x => nice(x[0])),
+      datasets: [{ label: "Cases", data: items.map(x => x[1]),
+        backgroundColor: donut ? colors : "#54d9ff", borderColor: donut ? "#0d1420" : "#54d9ff" }]
+    },
+    options: {
+      maintainAspectRatio: false,
+      plugins: { legend: { display: donut, position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
+      scales: donut ? {} : { y: { beginAtZero: true, grid: { color: "rgba(148,197,224,.1)" } }, x: { grid: { display: false } } },
+      ...options
+    }
+  });
+}
+
+async function start() {
+  let d;
+  try {
+    const response = await fetch("http://127.0.0.1:5000/api/dashboard");
+    d = await response.json();
+    if (!response.ok || d.status !== "success") throw new Error(d.message);
+  } catch (error) {
+    c.innerHTML += "<p>Could not load the dashboard. Check that the Flask server is running.</p>";
+    return;
+  }
+  const s = d.statuses;
+  const count = (...names) => s ? names.reduce((t, n) => t + (s[n] || 0), 0) : null;
+
+  c.innerHTML += `<div class="dash">
+    <h2>Complaint statistics</h2>
+    <div class="grid">
+      ${card("Historical dataset cases", d.total)}
+      ${card("Submitted through website", s ? Object.values(s).reduce((a, b) => a + b, 0) : null)}
+      ${card("New", count("SUBMITTED", "NEW"))}
+      ${card("Under investigation", count("UNDER_REVIEW"))}
+      ${card("Resolved", count("RESOLVED", "CLOSED"))}
+      ${card("Pending", count("SUBMITTED", "NEW", "UNDER_REVIEW", "INFO_REQUIRED"))}
+    </div>
+    <p>${s ? "Status counts cover website submissions only; the dataset has no status field." : "The database is unavailable, so status counts cannot be shown."}</p>
+
+    <h2>Crime analysis</h2>
+    <div class="grid wide">
+      ${canvas("Crime category", "category")}
+      ${canvas("Cases per month", "months", `By incident date. Data ends ${esc(d.last_date)}, so the last month may be partial.`)}
+      ${["Crime subcategory", "Communication channel", "Reported deception method"].map(n => bars(n, d.charts[n])).join("")}
+    </div>
+
+    <h2>Victim and geographical analysis</h2>
+    <div class="grid wide">
+      ${canvas("Victim age group", "ages")}
+      ${["State", "District", "City", "Victim profession"].map(n => bars(n, d.charts[n])).join("")}
+    </div>
+
+    <h2>Linkage insights</h2>
+    <div class="grid">
+      ${card("Cases sharing an attacker identifier", d.identifier_linked)}
+      ${card("Awaiting investigator review", null)}
+      ${card("Accepted / rejected", null)}
+    </div>
+    <p>Review decisions are not recorded yet. <a href="linkage.html">Open case linkage</a></p>
+
+    <h2>Cluster insights</h2>
+    <div class="grid">
+      ${card("Geographical clusters", d.clusters.geo.count)}
+      ${card("Cases in geographical clusters", d.clusters.geo.cases)}
+      ${card("Spatiotemporal clusters", d.clusters.st.count)}
+      ${card("Cases in spatiotemporal clusters", d.clusters.st.cases)}
+    </div>
+    <div class="grid wide" style="margin-top:12px">
+      ${bars("Largest geographical clusters", d.clusters.geo.largest)}
+      ${bars("Largest spatiotemporal clusters", d.clusters.st.largest)}
+    </div>
+    <p><a href="clusters.html">Explore and filter clusters</a></p>
+  </div>`;
+
+  const order = ["18_25", "26_35", "36_45", "46_60", "ABOVE_60", "UNKNOWN", "NOT_APPLICABLE"];
+  const ages = [...d.charts["Victim age group"]].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+  draw("category", "doughnut", d.charts["Crime category"]);
+  draw("months", "line", d.months);
+  draw("ages", "bar", ages);
+}
+start();
+</script>
+</body>
+</html>

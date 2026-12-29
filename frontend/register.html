@@ -115,14 +115,14 @@
     </div>
     <div class="visual-copy">
       <span class="eyebrow">Secure Access</span>
-      <h1>Join the network of <em>cybercrime investigators.</em></h1>
-      <p>Create an account to submit structured complaints, track incident reports, and contribute to explainable pattern analysis across jurisdictions.</p>
+      <h1>Report and understand <em>cybercrime.</em></h1>
+      <p>Create an account to submit cybercrime complaints and see awareness information relevant to you. Investigators register with their organisation email.</p>
     </div>
     <div class="network-art" aria-hidden="true">
       <i style="--x:14%;--y:25%"></i><i style="--x:38%;--y:45%"></i><i style="--x:67%;--y:24%"></i>
       <i style="--x:81%;--y:62%"></i><i style="--x:47%;--y:76%"></i><i style="--x:22%;--y:72%"></i>
     </div>
-    <div class="trust-strip"><span>◈</span> Encrypted credentials &nbsp;•&nbsp; Role-based access &nbsp;•&nbsp; Investigator-verified</div>
+    <div class="trust-strip"><span>◈</span> Passwords are stored hashed</div>
   </section>
 
   <section class="register-panel">
@@ -133,11 +133,11 @@
       </div>
       <span class="eyebrow">Create Account</span>
       <h2>Register with LinkageX</h2>
-      <p class="muted">Provide your profile information to enable structured complaint analysis and recurring-pattern research.</p>
+      <p class="muted">Enter your details to create an account.</p>
 
       <div class="register-info">
         <span>◈</span>
-        <div><strong>Why we ask for profile information</strong><br>Your age group, profession and region help LinkageX identify recurring victim profiles and potential targeting patterns across related incidents.</div>
+        <div><strong>Why we ask for profile information</strong><br>Your age group, profession and city are used to show common crime types reported by people like you.</div>
       </div>
 
       <form id="registerForm" class="register-form" novalidate>
@@ -165,19 +165,41 @@
         <label>Age Group
           <select id="ageGroup" required>
             <option value="">Select age group</option>
-            <option value="Under 18">Under 18</option><option value="18-24">18–24</option><option value="25-34">25–34</option>
-            <option value="35-44">35–44</option><option value="45-54">45–54</option><option value="55-64">55–64</option><option value="65+">65+</option>
+            <option value="UNDER_18">Under 18</option>
+            <option value="18_25">18–25</option>
+            <option value="26_35">26–35</option>
+            <option value="36_45">36–45</option>
+            <option value="46_60">46–60</option>
+            <option value="ABOVE_60">Above 60</option>
           </select>
         </label>
         <label>Profession
           <select id="profession" required>
             <option value="">Select profession</option>
-            <option value="Student">Student</option><option value="Employed">Employed</option><option value="Self-Employed">Self-Employed</option>
-            <option value="Business Owner">Business Owner</option><option value="Homemaker">Homemaker</option><option value="Retired">Retired</option>
-            <option value="Unemployed">Unemployed</option><option value="Other">Other</option>
+            <option value="STUDENT">Student</option>
+            <option value="PRIVATE_SECTOR_EMPLOYEE">Private-sector employee</option>
+            <option value="GOVERNMENT_EMPLOYEE">Government employee</option>
+            <option value="SELF_EMPLOYED">Self-employed</option>
+            <option value="BUSINESS_OWNER">Business owner</option>
+            <option value="FARMER">Farmer</option>
+            <option value="DAILY_WAGE_WORKER">Daily wage worker</option>
+            <option value="HOMEMAKER">Homemaker</option>
+            <option value="RETIRED">Retired</option>
+            <option value="UNEMPLOYED">Unemployed</option>
+            <option value="OTHER">Other</option>
           </select>
         </label>
-        <label>City / Region<input id="cityRegion" type="text" placeholder="Enter your city or region" autocomplete="address-level2" required></label>
+        
+        <label>State
+          <select id="stateName" required>
+            <option value="">Select state</option><option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option><option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option><option>West Bengal</option><option>Andaman and Nicobar Islands</option><option>Chandigarh</option><option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option><option>Jammu and Kashmir</option><option>Ladakh</option><option>Lakshadweep</option><option>Puducherry</option>
+          </select>
+        </label>
+
+        <label>City<input id="cityRegion" type="text" list="cities" placeholder="Start typing your city" autocomplete="address-level2" required>
+          <datalist id="cities"><option value="Ahmedabad"><option value="Amritsar"><option value="Aurangabad"><option value="Bengaluru"><option value="Bhopal"><option value="Bhubaneswar"><option value="Chandigarh"><option value="Chennai"><option value="Coimbatore"><option value="Cuttack"><option value="Dehradun"><option value="Delhi"><option value="Faridabad"><option value="Gaya"><option value="Gurugram"><option value="Guwahati"><option value="Howrah"><option value="Hubballi"><option value="Hyderabad"><option value="Indore"><option value="Jaipur"><option value="Jodhpur"><option value="Kanpur"><option value="Kochi"><option value="Kolkata"><option value="Kota"><option value="Kozhikode"><option value="Lucknow"><option value="Ludhiana"><option value="Madurai"><option value="Mumbai"><option value="Mysuru"><option value="Nagpur"><option value="Nashik"><option value="Navi Mumbai"><option value="Noida"><option value="Panaji"><option value="Patna"><option value="Pune"><option value="Raipur"><option value="Rajkot"><option value="Ranchi"><option value="Surat"><option value="Thane"><option value="Thiruvananthapuram"><option value="Vadodara"><option value="Varanasi"><option value="Vijayawada"><option value="Visakhapatnam"><option value="Warangal"></datalist>
+        </label>
+        
         <label>Preferred Language
           <select id="preferredLanguage">
             <option value="">Select language</option><option value="English">English</option><option value="Hindi">Hindi</option><option value="Marathi">Marathi</option>
@@ -206,7 +228,7 @@
         <span>Already have an account?</span>
         <button type="button" class="link-btn" id="loginLink">Sign In</button>
       </div>
-      <p class="register-security">⌁ Your profile information is used to support complaint analysis and recurring-pattern research. Never share your password, OTP, PIN or banking credentials.</p>
+      <p class="register-security">⌁ Your profile is used for your account and awareness information. Never share your password, OTP, PIN or banking credentials.</p>
     </div>
   </section>
 </div>
@@ -258,7 +280,9 @@
     const mobileNumber = document.getElementById('mobileNumber').value.trim();
     const ageGroup = document.getElementById('ageGroup').value;
     const profession = document.getElementById('profession').value;
-    const cityRegion = document.getElementById('cityRegion').value.trim();
+    const city = document.getElementById('cityRegion').value.trim();
+    const state = document.getElementById('stateName').value;
+    const cityRegion = city && state ? `${city}, ${state}` : '';
     const preferredLanguage = document.getElementById('preferredLanguage').value;
     const password = document.getElementById('registerPassword').value;
     const confirmPassword = document.getElementById('confirmPassword').value;

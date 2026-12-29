@@ -4,7 +4,8 @@ from functools import lru_cache
 from database.db import get_connection
 from services.linkage_service import CASES, IDENTIFIER_INDEX, json_list
 
-STATUS = {"SUBMITTED": "New", "NEW": "New", "UNDER_INVESTIGATION": "Under Review",
+STATUS = {"SUBMITTED": "New", "NEW": "New", "UNDER_INVESTIGATION": "Under Review", "UNDER_REVIEW": "Under Review",
+          "CLOSED": "Resolved",
           "RESOLVED": "Resolved", "FLAGGED": "Flagged"}
 
 

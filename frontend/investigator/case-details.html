@@ -773,9 +773,9 @@
         ["Victim Action", get("victim_action")],
         ["Attacker Action", get("attacker_action")],
         ["Channel", get("communication_channel", "channels", "channel")],
-        ["Amount", amount ? `₹${amount.toLocaleString("en-IN")}` : null],
+        ["Amount Lost", get("total_amount_lost", "amount_lost") !== null ? `₹${amount.toLocaleString("en-IN")}` : null],
         ["Incident Location", get("location", "incident_city", "locations")],
-        ["Victim Age Group", get("victim_age_group")],
+        ["Victim Age Group", get("victim_age_group")?.replace(/^(\d+) (\d+)$/, "$1–$2")],
         ["Victim Profession", get("victim_profession")],
         ["Transactions", get("transactions", "transaction_reference")]
       ];
@@ -851,7 +851,7 @@
                   label,
                   val,
                   {
-                    amount: label === "Amount",
+                    amount: label === "Amount Lost",
                     identifier: [
                       "Incident date",
                       "Complaint date",
