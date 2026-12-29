@@ -20,6 +20,7 @@ import os
 import re
 import warnings
 from typing import Any, Dict, List, Optional, Tuple
+from services.v3_taxonomy import apply_v3
 
 # ============================================================
 # OPTIONAL DEPENDENCIES (Graceful Degradation)
@@ -1258,6 +1259,8 @@ def analyze_complaint(text: str) -> Dict[str, Any]:
     normalized_text = normalize_complaint_text(text)
     incident = extract_complaint_information(normalized_text)
     incident = _groq_semantic_enrichment(normalized_text, incident)
+   
+    incident = apply_v3(incident, normalized_text)
     return {"complaint_text": normalized_text, "incident": incident, "missing_fields": incident.get("missing_fields", []), "needs_review": incident.get("needs_review", True)}
 
 def get_missing_fields_legacy(incident: Dict[str, Any]) -> List[str]: return get_missing_fields(incident)

@@ -39,6 +39,7 @@ def run(sql, values, fetch=False):
 def link_case(case_id):
     """Record which signed-in user submitted a complaint."""
     user_id = current_user_id()
+    print("LINK", case_id, "user:", user_id)
     if user_id:
         run("UPDATE cases SET created_by = %s WHERE case_id = %s", (user_id, case_id))
 
